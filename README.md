@@ -1,0 +1,33 @@
+# Spine Explorer
+
+Atlas 3D interactivo de la columna vertebral, en español e inglés. Hermano de [Neuro Explorer](https://explorer-neuro.vercel.app/).
+
+Pensado para pacientes, estudiantes y quiroprácticos: sirve para mostrar en consulta y para estudiar.
+
+## Qué tiene
+
+- **Atlas 3D**: las 24 vértebras móviles, sacro, cóccix, 23 discos, médula espinal y los 31 pares de nervios espinales. Ficha de cada estructura, vista aislada con las partes de la vértebra, separación de vértebras, colores por región y modo desafío.
+- **Mapa de inervación**: qué segmentos inervan cada órgano según la anatomía (simpático, parasimpático y somático) y, por separado, cómo lo asocia la tabla quiropráctica tradicional.
+- **Lecciones guiadas** (10): regiones y curvas, anatomía de una vértebra, disco y hernia, médula y cola de caballo, raíces nerviosas, dermatomas y miotomas, reflejos, la columna y los órganos, postura, el ajuste quiropráctico.
+- **Repaso**: 14 preguntas con explicación.
+- **Modo consulta**: el modelo ocupa toda la pantalla con un texto simple, para mostrárselo a un paciente.
+
+## Cómo está hecho
+
+Sitio estático sin build: HTML, CSS y módulos JS. Three.js r170 está incluido en `/vendor`.
+
+- `assets/spine.glb`: modelo armado con `tools/make_model.py` a partir de las mallas de BodyParts3D.
+- `assets/landmarks.json`: puntos de referencia (canal vertebral, sacro, foramen magno) que usa la escena para generar la médula, las raíces nerviosas y el cóccix.
+- `js/data-*.js`: todo el contenido bilingüe.
+
+Para verlo en local: `python3 -m http.server` en la carpeta y abrir `http://localhost:8000`.
+
+## Créditos
+
+- Modelo 3D: [BodyParts3D](https://lifesciencedb.jp/bp3d/), © The Database Center for Life Science, licencia [CC BY-SA 2.1 Japan](https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en). El archivo `assets/spine.glb` es una obra derivada (mallas simplificadas y reorientadas) y se comparte con la misma licencia.
+- Puntos sensitivos clave: estándar ISNCSCI (ASIA).
+- Three.js © mrdoob y colaboradores, licencia MIT.
+
+Contenido educativo: no reemplaza la consulta con un profesional de la salud.
+
+Diseñado por [Mapa Bianchi](https://mapabianchi.online).
