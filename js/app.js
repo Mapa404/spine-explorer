@@ -88,9 +88,12 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const store = { get: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 
-const urlLang = new URLSearchParams(location.search).get('lang');
+// Idioma: el que la persona eligió a mano (?lang= o el selector) y, si no eligió, el del navegador o sistema.
+const LANGS = ['es', 'en'];
+const pick = (v) => { const k = String(v || '').toLowerCase().slice(0, 2); return LANGS.includes(k) ? k : null; };
+const browserLang = () => (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]).map(pick).find(Boolean) || 'en';
 const app = {
-  lang: urlLang || store.get('se-lang', (navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en'),
+  lang: pick(new URLSearchParams(location.search).get('lang')) || pick(store.get('se-lang', '')) || browserLang(),
   theme: store.get('se-theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
   view: 'atlas', sel: null, iso: null, parts: false,
   lesson: null, step: 0, playing: false, timer: null,
