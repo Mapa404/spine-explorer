@@ -81,13 +81,13 @@ export function organMap({ lang, mode, sel, t }) {
   };
   const linkSvg = links.map(lk => {
     const on = active(lk); const rc = regionOf(lk.from);
-    const col = lk.type === 'chart' ? REGIONS[rc].color : 'var(--ink)';
+    const col = lk.type === 'chart' ? REGIONS[rc].color : 'var(--accent)';
     return `<path class="lk ${lk.type}${on ? ' on' : ''}" d="${path(lk)}" style="--lc:${col}"/>`;
   });
   // las activas arriba
   linkSvg.sort((a, b) => (a.includes(' on"') ? 1 : 0) - (b.includes(' on"') ? 1 : 0));
   const chips = levels.map(l => {
-    const rc = regionOf(l); const col = rc ? REGIONS[rc].color : 'var(--muted)';
+    const rc = regionOf(l); const col = rc ? REGIONS[rc].color : 'var(--ink-muted)';
     const lbl = l === 'CN' ? t('cnChip') : l === 'S' ? t('sacrum') : l === 'Co' ? t('coccyx') : l;
     const on = actLevels.has(l), dim = sel && !on;
     const y = ly[l];
@@ -130,7 +130,7 @@ export function dermFigure({ lang, hl = [], t, single }) {
   const dot = (id, [x, y], view) => {
     const on = H.has(id); const col = REGIONS[nerveRegion(id)].color;
  const lbl = on ? `<text class="dk" x="${x + (x < 480 ? -22 : 22)}" y="${y + 5}" text-anchor="${x < 480 ? 'end' : 'start'}">${id}</text>` : '';
-    return `<g class="kp${on ? ' on' : ''}" data-nerve="${id}" style="--rc:${col}">${on && single ? `<circle class="ring" cx="${x}" cy="${y}" r="14"/>` : ''}<circle cx="${x}" cy="${y}" r="${on ? 14 : 7}" style="fill:${on ? col : 'var(--line)'}"/>${lbl}</g>`;
+    return `<g class="kp${on ? ' on' : ''}" data-nerve="${id}" style="--rc:${col}">${on && single ? `<circle class="ring" cx="${x}" cy="${y}" r="14"/>` : ''}<circle cx="${x}" cy="${y}" r="${on ? 14 : 7}" style="fill:${on ? col : 'var(--border-strong)'}"/>${lbl}</g>`;
   };
   const front = Object.entries(KEY_F).map(([k, p]) => dot(k, p, 'f')).join('');
   const back = Object.entries(KEY_B).map(([k, p]) => dot(k, p, 'b')).join('');
@@ -225,7 +225,7 @@ export function lessonDiagram(name, state, lang, t) {
       <path class="cart" d="M40 ${92 - gap / 2} L262 ${92 - gap / 2} M40 ${150 + gap / 2} L262 ${150 + gap / 2}"/>
       <path class="capsule" d="M262 ${80 - gap / 2} C300 90 300 150 262 ${162 + gap / 2}"/>
       <rect class="fluid" x="40" y="${96 - gap / 2}" width="222" height="${50 + gap}"/>
-      ${state === 'pop' ? '<circle class="bubble" cx="160" cy="121" r="16"/><text class="lb big" x="300" y="60">crack!</text>' : ''}
+      ${state === 'pop' ? '<circle class="bubble" cx="160" cy="121" r="16"/><text class="lb big" x="296" y="60">crac</text>' : ''}
       ${state === 'thrust' ? '<path class="arrow" d="M150 4 L150 26 M142 18 L150 26 L158 18"/>' : ''}
       <text class="lb" x="52" y="126">${T('Líquido sinovial', 'Synovial fluid')}</text>
       <text class="lb" x="300" y="128">${T('Cápsula', 'Capsule')}</text>

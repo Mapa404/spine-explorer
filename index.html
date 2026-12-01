@@ -8,7 +8,8 @@
 <meta name="keywords" content="columna vertebral, vértebras, atlas 3D, médula espinal, raíces nerviosas, dermatomas, hernia de disco, quiropráctica, tabla quiropráctica, inervación, spine, chiropractic, vertebrae">
 <meta name="author" content="Mapa Bianchi">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#1238a8">
+<meta name="theme-color" content="#fff8f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1714" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://spine-explorer.vercel.app/">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
@@ -32,7 +33,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Spine Explorer","url":"https://spine-explorer.vercel.app/","description":"Atlas 3D interactivo de la columna vertebral con lecciones sobre discos, médula, raíces nerviosas, dermatomas e inervación de órganos.","inLanguage":["es","en"],"applicationCategory":"EducationalApplication","operatingSystem":"Web","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Mapa Bianchi","url":"https://mapabianchi.online"},"educationalUse":["Autoaprendizaje","Educación de pacientes"],"teaches":["Anatomía de la columna vertebral","Raíces nerviosas y dermatomas","Inervación autónoma"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/styles.css">
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 <link rel="modulepreload" href="/vendor/three/three.module.min.js">
@@ -44,11 +45,8 @@
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <div class="mark" aria-hidden="true">
-        <svg width="34" height="40" viewBox="0 0 34 40" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"><rect x="11" y="2" width="12" height="5" rx="2" fill="var(--ink)"/><rect x="10" y="10" width="14" height="5" rx="2" fill="var(--ink)"/><rect x="9" y="18" width="16" height="5" rx="2" fill="var(--ink)"/><rect x="9" y="26" width="16" height="5" rx="2" fill="var(--ink)"/><path d="M13 34 L17 39 L21 34 Z" fill="var(--ink)"/><path d="M5 12 L9 12 M25 12 L29 12 M4 20 L9 20 M25 20 L30 20 M4 28 L9 28 M25 28 L30 28"/></svg>
-      </div>
       <div>
-        <h1>SPINE <em>EXPLORER</em></h1>
+        <h1>Spine Explorer</h1>
         <p data-i18n="tagline">Aprendé cómo funciona la columna</p>
       </div>
     </div>
@@ -63,7 +61,7 @@
       <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <span class="ph" data-i18n="search">Buscar vértebra, nervio, órgano…</span><kbd>Ctrl K</kbd>
     </button>
-    <button class="btn" id="presentBtn" title="Modo consulta"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/></svg><span data-i18n="present">Consulta</span></button>
+    <button class="btn" id="presentBtn" title="Presentar"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/></svg><span data-i18n="present">Presentar</span></button>
     <div class="theme" role="group" aria-label="Idioma / Language" id="langs">
       <button data-lang="es" aria-pressed="true">ES</button>
       <button data-lang="en" aria-pressed="false">EN</button>
@@ -104,7 +102,7 @@
             <button data-v="right" data-i18n="vRight">Lateral der.</button>
             <button data-v="top" data-i18n="vTop">Superior</button>
           </div>
-          <div class="seg atlas-only" role="group"><button id="chalBtn" aria-pressed="false" data-i18n="challenge">✦ Desafío</button></div>
+          <div class="seg atlas-only" role="group"><button id="chalBtn" aria-pressed="false" data-i18n="challenge">Empezar desafío</button></div>
           <div class="seg" role="group" id="colorModes" aria-label="Colores">
             <button data-m="natural" aria-pressed="true" data-i18n="cNatural">Natural</button>
             <button data-m="regions" aria-pressed="false" data-i18n="cRegions">Regiones</button>
@@ -162,7 +160,7 @@
     <!-- REPASO -->
     <section id="viewQuiz" hidden>
       <div class="panel quiz">
-        <div class="ph-head"><h2 data-i18n="quizTitle">Repaso</h2><span class="score" id="score"></span><button class="btn" id="resetQuiz" data-i18n="restart">Reiniciar</button><button class="btn primary" id="goChal" data-i18n="chal3d">✦ Desafío 3D</button></div>
+        <div class="ph-head"><h2 data-i18n="quizTitle">Repaso</h2><span class="score" id="score"></span><button class="btn" id="resetQuiz" data-i18n="restart">Reiniciar</button><button class="btn primary" id="goChal" data-i18n="chal3d">Empezar desafío</button></div>
         <div class="qgrid" id="qgrid"></div>
       </div>
     </section>
@@ -170,7 +168,7 @@
 
   <footer>
     <span><span data-i18n="designed">Diseñado por</span> <a href="https://mapabianchi.online" target="_blank" rel="noopener">Mapa Bianchi</a> · <span data-i18n="free">Gratis para uso educativo.</span></span>
-    <span data-i18n="disclaimer">Contenido educativo: no reemplaza la consulta con un profesional de la salud.</span>
+    <span class="disc" data-i18n="disclaimer">Contenido educativo: no reemplaza la consulta con un profesional de la salud.</span>
     <span><span data-i18n="model">Modelo 3D:</span> <a href="https://lifesciencedb.jp/bp3d/" target="_blank" rel="noopener">BodyParts3D</a> © DBCLS · <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en" target="_blank" rel="noopener">CC BY-SA 2.1 JP</a></span>
   </footer>
 </div>
@@ -180,7 +178,7 @@
   <input id="pinput" autocomplete="off" data-i18n-ph="search" placeholder="Buscar…" aria-label="Buscar">
   <ul id="plist"></ul>
 </div>
-<button class="btn present-exit" id="presentExit"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-i18n="exitPresent">Salir de consulta</span></button>
+<button class="btn present-exit" id="presentExit"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-i18n="exitPresent">Salir de la presentación</span></button>
 
 <script type="module" src="/js/app.js"></script>
 </body>

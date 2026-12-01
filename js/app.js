@@ -8,13 +8,13 @@ import { organMap, dermFigure, lessonDiagram } from './diagrams.js';
 const UI = {
   es: {
     tagline: 'Aprendé cómo funciona la columna', navAtlas: 'Atlas 3D', navMap: 'Inervación', navLessons: 'Lecciones', navQuiz: 'Repaso',
-    search: 'Buscar vértebra, nervio, órgano…', present: 'Consulta', exitPresent: 'Salir de consulta', skip: 'Saltar al contenido',
+    search: 'Buscar vértebra, nervio, órgano…', present: 'Presentar', exitPresent: 'Salir de la presentación', skip: 'Saltar al contenido',
     structures: 'Estructuras', filterPh: 'Filtrar: L5, ciático, disco…', lessons: 'Lecciones', loading: 'Cargando modelo 3D…', loadErr: 'No se pudo cargar el modelo 3D. Probá recargar la página.',
-    vFront: 'Frontal', vBack: 'Posterior', vLeft: 'Lateral izq.', vRight: 'Lateral der.', vTop: 'Superior', challenge: '✦ Desafío',
+    vFront: 'Frontal', vBack: 'Posterior', vLeft: 'Lateral izq.', vRight: 'Lateral der.', vTop: 'Superior', challenge: 'Empezar desafío', challengeStop: 'Terminar desafío',
     cNatural: 'Natural', cRegions: 'Regiones', tNerves: 'Nervios', tCord: 'Médula', tDiscs: 'Discos', tRibs: 'Costillas', tCtx: 'Cráneo y pelvis', tBone: 'Hueso', tExplode: 'Separar', tRotate: 'Girar',
     hint: 'Arrastrá para rotar · rueda o pellizco para zoom · clic para elegir', play: 'Reproducir', pause: 'Pausa', hintLesson: '← → para avanzar · Espacio para reproducir · podés rotar el modelo',
     detail: 'Detalle', step: 'Paso actual', mapTitle: 'Mapa de inervación', mAnat: 'Anatomía', mChart: 'Tabla quiropráctica', organsList: 'Órganos y zonas',
-    quizTitle: 'Repaso', restart: 'Reiniciar', chal3d: '✦ Desafío 3D', designed: 'Diseñado por', free: 'Gratis para uso educativo.',
+    quizTitle: 'Repaso', restart: 'Reiniciar', chal3d: 'Empezar desafío', designed: 'Diseñado por', free: 'Gratis para uso educativo.',
     disclaimer: 'Contenido educativo: no reemplaza la consulta con un profesional de la salud.', model: 'Modelo 3D:',
     vertebrae: 'Vértebras', discs: 'Discos intervertebrales', nervesG: 'Nervios espinales', cord: 'Médula espinal', showAll: 'ver todos', showLess: 'ver menos',
     features: 'Características', clinical: 'Para tener en cuenta', region: 'Región', nerveAbove: 'Nervio de arriba', nerveBelow: 'Nervio de abajo', curve: 'Curva',
@@ -27,10 +27,10 @@ const UI = {
     cordTitle: 'Médula espinal', cordPlain: 'Continuación del cerebro dentro del canal vertebral. Lleva las órdenes del cerebro a los músculos y la información del cuerpo al cerebro.',
     cordFacts: ['Mide unos 45 cm y termina en L1–L2 (cono medular)', 'Tiene dos engrosamientos: cervical (brazos) y lumbar (piernas)', 'Por debajo continúa la cola de caballo, hecha solo de raíces'],
     welcomeT: 'Explorá la columna', welcomeP: 'Elegí una vértebra, un disco o un nervio en el modelo o en la lista.',
-    welcomeSteps: ['Tocá una vértebra para ver su ficha, el nervio que sale y lo que dice la tabla quiropráctica.', 'Usá “Separar” para ver cada vértebra por separado o “Hueso” para ver la médula.', 'En Consulta el modelo ocupa toda la pantalla, para mostrárselo a un paciente.'],
+    welcomeSteps: ['Tocá una vértebra para ver su ficha, el nervio que sale y lo que dice la tabla quiropráctica.', 'Usá “Separar” para ver cada vértebra por separado o “Hueso” para ver la médula.', 'Con “Presentar” el modelo ocupa toda la pantalla, para mostrárselo a un paciente.'],
     sVert: 'vértebras', sDisc: 'discos', sNerve: 'pares de nervios', sReg: 'regiones',
     pins: { body: 'Cuerpo', canal: 'Agujero vertebral', pedicle: 'Pedículo', lamina: 'Lámina', spinous: 'Apófisis espinosa', transverse: 'Apófisis transversa', facetSup: 'Carilla articular' },
-    find: 'Encontrá', correct: '¡Bien!', wrong: 'No, eso es', next: 'Siguiente', stop: 'Terminar', score: 'Puntaje',
+    find: 'Encontrá', correct: 'Correcto, es', wrongIs: (a, b, dir) => `Esa es ${a}. ${b} está ${dir}.`, up: 'más arriba', down: 'más abajo', elsewhere: 'en otro lugar', next: 'Siguiente', stop: 'Terminar', score: 'Aciertos', right: 'Correcto', notThis: 'No es esa',
     stepOf: (a, b) => `Paso ${a} de ${b}`, openMap: 'Abrir el mapa de inervación',
     mapIntroAnat: 'Qué segmentos de la médula inervan cada órgano según la anatomía. Tocá un nivel o un órgano.',
     mapIntroChart: 'Cómo asocia la tabla quiropráctica tradicional cada vértebra con zonas del cuerpo. Tocá un nivel o una zona.',
@@ -45,13 +45,13 @@ const UI = {
   },
   en: {
     tagline: 'Learn how the spine works', navAtlas: '3D Atlas', navMap: 'Innervation', navLessons: 'Lessons', navQuiz: 'Review',
-    search: 'Search vertebra, nerve, organ…', present: 'Patient view', exitPresent: 'Exit patient view', skip: 'Skip to content',
+    search: 'Search vertebra, nerve, organ…', present: 'Present', exitPresent: 'Exit presentation', skip: 'Skip to content',
     structures: 'Structures', filterPh: 'Filter: L5, sciatic, disc…', lessons: 'Lessons', loading: 'Loading 3D model…', loadErr: 'The 3D model could not load. Try reloading the page.',
-    vFront: 'Front', vBack: 'Back', vLeft: 'Left side', vRight: 'Right side', vTop: 'Top', challenge: '✦ Challenge',
+    vFront: 'Front', vBack: 'Back', vLeft: 'Left side', vRight: 'Right side', vTop: 'Top', challenge: 'Start challenge', challengeStop: 'End challenge',
     cNatural: 'Natural', cRegions: 'Regions', tNerves: 'Nerves', tCord: 'Cord', tDiscs: 'Discs', tRibs: 'Ribs', tCtx: 'Skull & pelvis', tBone: 'Bone', tExplode: 'Separate', tRotate: 'Rotate',
     hint: 'Drag to rotate · scroll or pinch to zoom · click to select', play: 'Play', pause: 'Pause', hintLesson: '← → to step · Space to play · you can rotate the model',
     detail: 'Detail', step: 'Current step', mapTitle: 'Innervation map', mAnat: 'Anatomy', mChart: 'Chiropractic chart', organsList: 'Organs and areas',
-    quizTitle: 'Review', restart: 'Restart', chal3d: '✦ 3D challenge', designed: 'Designed by', free: 'Free for educational use.',
+    quizTitle: 'Review', restart: 'Restart', chal3d: 'Start challenge', designed: 'Designed by', free: 'Free for educational use.',
     disclaimer: 'Educational content: not a substitute for advice from a health professional.', model: '3D model:',
     vertebrae: 'Vertebrae', discs: 'Intervertebral discs', nervesG: 'Spinal nerves', cord: 'Spinal cord', showAll: 'show all', showLess: 'show less',
     features: 'Features', clinical: 'Worth knowing', region: 'Region', nerveAbove: 'Nerve above', nerveBelow: 'Nerve below', curve: 'Curve',
@@ -64,10 +64,10 @@ const UI = {
     cordTitle: 'Spinal cord', cordPlain: 'The continuation of the brain inside the spinal canal. It carries commands from the brain to the muscles and information from the body to the brain.',
     cordFacts: ['About 45 cm (18 in) long, ending at L1–L2 (conus medullaris)', 'Two enlargements: cervical (arms) and lumbar (legs)', 'Below it continues the cauda equina, made only of roots'],
     welcomeT: 'Explore the spine', welcomeP: 'Pick a vertebra, disc or nerve in the model or in the list.',
-    welcomeSteps: ['Tap a vertebra to see its profile, the nerve that exits and what the chiropractic chart says.', 'Use “Separate” to pull the vertebrae apart, or “Bone” to see the spinal cord.', 'Patient view fills the screen with the model, so you can show it to a patient.'],
+    welcomeSteps: ['Tap a vertebra to see its profile, the nerve that exits and what the chiropractic chart says.', 'Use “Separate” to pull the vertebrae apart, or “Bone” to see the spinal cord.', '“Present” fills the screen with the model, so you can show it to a patient.'],
     sVert: 'vertebrae', sDisc: 'discs', sNerve: 'nerve pairs', sReg: 'regions',
     pins: { body: 'Body', canal: 'Vertebral foramen', pedicle: 'Pedicle', lamina: 'Lamina', spinous: 'Spinous process', transverse: 'Transverse process', facetSup: 'Facet joint' },
-    find: 'Find', correct: 'Correct!', wrong: 'No, that is', next: 'Next', stop: 'Stop', score: 'Score',
+    find: 'Find', correct: 'Correct, it is', wrongIs: (a, b, dir) => `That is ${a}. ${b} is ${dir}.`, up: 'higher up', down: 'further down', elsewhere: 'somewhere else', next: 'Next', stop: 'Stop', score: 'Correct', right: 'Correct', notThis: 'Not that one',
     stepOf: (a, b) => `Step ${a} of ${b}`, openMap: 'Open the innervation map',
     mapIntroAnat: 'Which spinal cord segments supply each organ, according to anatomy. Tap a level or an organ.',
     mapIntroChart: 'How the traditional chiropractic chart links each vertebra to parts of the body. Tap a level or an area.',
@@ -212,22 +212,22 @@ function renderList() {
   Object.entries(REGIONS).forEach(([rk, r]) => {
     const vs = VERTEBRAE.filter(v => v.region === rk && match(v.id, tx(v.plain)));
     if (!vs.length) return;
-    h += `<li class="agroup"><i style="background:${r.color}"></i>${esc(tx(r.name))} <span style="margin-left:auto;letter-spacing:.04em;text-transform:none">${esc(tx(r.count).split('·')[0])}</span></li>`;
+    h += `<li class="agroup"><i style="background:${r.color}"></i>${esc(tx(r.name))} <small>${esc(tx(r.count).split('·')[0])}</small></li>`;
     h += `<li><div class="chipgrid">${vs.map(v => `<button class="vchip${app.sel === v.id ? ' sel' : ''}" style="--rc:${r.color}" data-id="${v.id}" title="${esc(tx(v.name))}">${v.id === 'S' ? (app.lang === 'es' ? 'Sacro' : 'Sacrum') : v.id === 'Co' ? (app.lang === 'es' ? 'Cóccix' : 'Coccyx') : v.id}</button>`).join('')}</div></li>`;
   });
   const discs = DISCS.filter(d => match('D_' + d.id, 'disco disc hernia'));
   if (discs.length) {
     const open = app.listOpen.discs || q; const shown = open ? discs : discs.filter(d => d.freq);
-    h += `<li class="agroup"><i style="background:#b9c8dc"></i>${esc(t('discs'))}${q ? '' : `<button data-toggle="discs">${esc(open ? t('showLess') : t('showAll'))}</button>`}</li>`;
-    h += `<li><div class="chipgrid">${shown.map(d => `<button class="vchip${app.sel === 'D_' + d.id ? ' sel' : ''}" style="--rc:#b9c8dc;grid-column:span 2" data-id="D_${d.id}">${d.id.replace('-', '–')}</button>`).join('')}</div></li>`;
+    h += `<li class="agroup"><i style="background:var(--region-disco)"></i>${esc(t('discs'))}${q ? '' : `<button data-toggle="discs">${esc(open ? t('showLess') : t('showAll'))}</button>`}</li>`;
+    h += `<li><div class="chipgrid">${shown.map(d => `<button class="vchip${app.sel === 'D_' + d.id ? ' sel' : ''}" style="--rc:var(--region-disco);grid-column:span 2" data-id="D_${d.id}">${d.id.replace('-', '–')}</button>`).join('')}</div></li>`;
   }
   const nerves = NERVE_ORDER.filter(n => match('N_' + n, tx(NERVES[n].derm) + ' ' + tx(NERVES[n].myo) + ' nervio nerve raíz root' + (['L4','L5','S1','S2','S3'].includes(n) ? ' ciático sciatic' : '')));
   if (nerves.length) {
     const open = app.listOpen.nerves || q; const shown = open ? nerves : nerves.filter(n => ['C5','C6','C7','C8','T4','T10','L3','L4','L5','S1'].includes(n));
-    h += `<li class="agroup"><i style="background:#f0b429"></i>${esc(t('nervesG'))}${q ? '' : `<button data-toggle="nerves">${esc(open ? t('showLess') : t('showAll'))}</button>`}</li>`;
+    h += `<li class="agroup"><i style="background:var(--region-nervio)"></i>${esc(t('nervesG'))}${q ? '' : `<button data-toggle="nerves">${esc(open ? t('showLess') : t('showAll'))}</button>`}</li>`;
     h += `<li><div class="chipgrid">${shown.map(n => `<button class="vchip${app.sel === 'N_' + n ? ' sel' : ''}" style="--rc:${REGIONS[nerveRegion(n)].color}" data-id="N_${n}">${n}</button>`).join('')}</div></li>`;
   }
-  if (match('cord', 'médula medula spinal cord cauda cola')) h += `<li class="agroup"><i style="background:#f3d27a"></i>${esc(t('cord'))}</li><li><button class="aitem${app.sel === 'cord' ? ' sel' : ''}" data-id="cord"><i style="background:#f3d27a"></i>${esc(t('cordTitle'))}</button></li>`;
+  if (match('cord', 'médula medula spinal cord cauda cola')) h += `<li class="agroup"><i style="background:var(--region-medula)"></i>${esc(t('cord'))}</li><li><button class="aitem${app.sel === 'cord' ? ' sel' : ''}" data-id="cord"><i style="background:var(--region-medula)"></i>${esc(t('cordTitle'))}</button></li>`;
   $('#alist').innerHTML = h || `<li class="empty" style="padding:12px">${esc(t('noResults'))}</li>`;
 }
 $('#alist').addEventListener('click', e => {
@@ -255,12 +255,12 @@ function renderDetail() {
     el.innerHTML = `<div class="welcome"><h3>${esc(t('welcomeT'))}</h3><p>${esc(t('welcomeP'))}</p>
       <div class="stats"><div class="stat"><b>33</b><span>${esc(t('sVert'))}</span></div><div class="stat"><b>23</b><span>${esc(t('sDisc'))}</span></div><div class="stat"><b>31</b><span>${esc(t('sNerve'))}</span></div><div class="stat"><b>5</b><span>${esc(t('sReg'))}</span></div></div>
       <h6>${esc(t('navAtlas'))}</h6><ol>${t('welcomeSteps').map(s => `<li>${esc(s)}</li>`).join('')}</ol>
-      ${Object.values(REGIONS).map(r => `<p style="margin-top:10px"><span class="chip"><i style="background:${r.color}"></i>${esc(tx(r.name))}</span> ${esc(tx(r.plain))}</p>`).join('')}</div>`;
+      ${Object.values(REGIONS).map(r => `<p class="reg"><span class="chip"><i style="background:${r.color}"></i>${esc(tx(r.name))}</span> ${esc(tx(r.plain))}</p>`).join('')}</div>`;
     return;
   }
   const rk = regionOfId(id); const R = rk && REGIONS[rk];
   const chip = R ? `<span class="chip"><i style="background:${R.color}"></i>${esc(tx(R.name))}</span>` : '';
-  const lessons = lessonsWith(id).slice(0, 3).map(l => `<button class="btn" data-lesson="${l.id}">${esc(t('seeLesson'))}: ${esc(tx(l.title))}</button>`).join('');
+  const lessons = lessonsWith(id).slice(0, 3).map((l, i) => `<button class="btn${i === 0 ? ' primary' : ''}" data-lesson="${l.id}">${esc(t('seeLesson'))}: ${esc(tx(l.title))}</button>`).join('');
   let h = '';
   if (VMAP[id]) {
     const v = VMAP[id];
@@ -271,17 +271,17 @@ function renderDetail() {
     const canParts = !['S', 'Co'].includes(id);
     h = `${chip}<h3>${esc(tx(v.name))}</h3><p class="lead">${esc(tx(v.plain))}</p>
       <dl><div><dt>${esc(t('region'))}</dt><dd>${esc(tx(R.count))}</dd></div><div><dt>${esc(t('curve'))}</dt><dd>${esc(tx(R.curve))}</dd></div>${nerves}</dl>
-      <div class="actions">${app.iso === id ? `<button class="btn" data-act="unisolate">${esc(t('showAllBtn'))}</button>` : `<button class="btn primary" data-act="isolate">${esc(t('isolate'))}</button>`}${canParts ? `<button class="btn" data-act="parts" aria-pressed="${!!app.parts}">${esc(t('parts'))}</button>` : ''}</div>
+      <div class="actions">${app.iso === id ? `<button class="btn" data-act="unisolate">${esc(t('showAllBtn'))}</button>` : `<button class="btn" data-act="isolate">${esc(t('isolate'))}</button>`}${canParts ? `<button class="btn" data-act="parts" aria-pressed="${!!app.parts}">${esc(t('parts'))}</button>` : ''}</div>
       <h6>${esc(t('features'))}</h6><ul>${v.features[app.lang].map(f => `<li>${esc(f)}</li>`).join('')}</ul>
       <h6>${esc(t('clinical'))}</h6><ul>${v.clinical[app.lang].map(f => `<li>${esc(f)}</li>`).join('')}</ul>
       ${chartBox(v)}
-      ${lessons ? `<div class="actions" style="flex-direction:column;align-items:stretch">${lessons}</div>` : ''}`;
+      ${lessons ? `<div class="actions stack">${lessons}</div>` : ''}`;
   } else if (id.startsWith('D_')) {
     const d = DMAP[id.slice(2)];
     h = `${chip}<h3>${esc(nameOf(id))}</h3><p class="lead">${esc(t('discPlain'))}</p>
       <dl><div><dt>${esc(t('rootComp'))}</dt><dd>${d.root ? `<button class="linkbtn" data-go="N_${d.root}">${d.root}</button>` : esc(t('rootThoracic'))}</dd></div>
       ${d.freq ? `<div><dt>${esc(t('clinical'))}</dt><dd>${esc(tx(d.freq))}</dd></div>` : ''}</dl>
-      <div class="actions">${app.iso === id ? `<button class="btn" data-act="unisolate">${esc(t('showAllBtn'))}</button>` : `<button class="btn primary" data-act="isolate">${esc(t('isolate'))}</button>`}<button class="btn" data-lesson="disco">${esc(t('seeLesson'))}: ${esc(tx(LESSONS.find(l => l.id === 'disco').title))}</button></div>
+      <div class="actions">${app.iso === id ? `<button class="btn" data-act="unisolate">${esc(t('showAllBtn'))}</button>` : `<button class="btn" data-act="isolate">${esc(t('isolate'))}</button>`}<button class="btn primary" data-lesson="disco">${esc(t('seeLesson'))}: ${esc(tx(LESSONS.find(l => l.id === 'disco').title))}</button></div>
       <div class="diabox">${lessonDiagram('disc', d.freq && d.root ? 'hernia' : 'normal', app.lang, t)}</div>`;
   } else if (id.startsWith('N_')) {
     const n = id.slice(2), N = NERVES[n];
@@ -290,11 +290,11 @@ function renderDetail() {
       <dl><div><dt>${esc(t('exits'))}</dt><dd>${esc(exitText(n))}</dd></div>${row('derm', N.derm)}${row('keyPoint', N.key)}${row('myo', N.myo)}${row('reflex', N.reflex)}${row('auto', N.auto)}</dl>
       ${N.key ? `<div class="diabox">${dermFigure({ lang: app.lang, hl: [n], t, single: true })}</div>` : ''}
       <div class="actions"><button class="btn" data-mapseg="${n}">${esc(t('seeMap'))}</button></div>
-      ${lessons ? `<div class="actions" style="flex-direction:column;align-items:stretch">${lessons}</div>` : ''}`;
+      ${lessons ? `<div class="actions stack">${lessons}</div>` : ''}`;
   } else if (id === 'cord') {
-    h = `<span class="chip"><i style="background:#f3d27a"></i>${esc(t('cord'))}</span><h3>${esc(t('cordTitle'))}</h3><p class="lead">${esc(t('cordPlain'))}</p>
+    h = `<span class="chip"><i style="background:var(--region-medula)"></i>${esc(t('cord'))}</span><h3>${esc(t('cordTitle'))}</h3><p class="lead">${esc(t('cordPlain'))}</p>
       <ul style="margin-top:12px">${t('cordFacts').map(f => `<li>${esc(f)}</li>`).join('')}</ul>
-      <div class="actions"><button class="btn" data-lesson="medula">${esc(t('seeLesson'))}: ${esc(tx(LESSONS.find(l => l.id === 'medula').title))}</button></div>`;
+      <div class="actions"><button class="btn primary" data-lesson="medula">${esc(t('seeLesson'))}: ${esc(tx(LESSONS.find(l => l.id === 'medula').title))}</button></div>`;
   }
   el.innerHTML = h;
 }
@@ -342,24 +342,29 @@ function syncControls() {
 const CHAL_POOL = [...VERTEBRAE.map(v => v.id), 'D_C5-C6', 'D_L4-L5', 'D_L5-S1', 'N_C6', 'N_C7', 'N_L4', 'N_L5', 'N_S1', 'cord'];
 function startChal() {
   app.chal = { score: 0, total: 0, target: null, last: null };
-  $('#chalBtn').setAttribute('aria-pressed', 'true');
+  $('#chalBtn').setAttribute('aria-pressed', 'true'); $('#chalBtn').textContent = t('challengeStop');
   app.iso = null; app.parts = false; app.sel = null; showLabel(null);
   scene.set({ iso: null, parts: false, sel: [], primary: null, explode: 0, show: { nerves: true, cord: true, discs: true }, boneOpacity: 1 });
   syncControls(); scene.view('oblique'); renderList(); renderDetail(); nextChal();
 }
 function nextChal() {
+  scene.set({ target: null });
   let id; do { id = CHAL_POOL[Math.floor(Math.random() * CHAL_POOL.length)]; } while (id === app.chal.target);
   app.chal.target = id; scene.set({ sel: [], primary: null });
-  banner(`<span>${esc(t('find'))}:</span> <b>${esc(nameOf(id))}</b> <span>${esc(t('score'))} ${app.chal.score}/${app.chal.total}</span> <button data-ch="stop">${esc(t('stop'))}</button>`);
+  banner(`<span>${esc(t('find'))}</span> <b>${esc(nameOf(id))}</b> <span class="sc">${esc(t('score'))}: ${app.chal.score}/${app.chal.total}</span> <button data-ch="stop">${esc(t('stop'))}</button>`);
 }
 function chalAnswer(id) {
   if (!id || !app.chal.target) return;
   const ok = id === app.chal.target; app.chal.total++; if (ok) app.chal.score++;
-  scene.set({ sel: [app.chal.target], primary: ok ? id : app.chal.target, dim: false });
   const target = app.chal.target; app.chal.target = null;
-  banner(`${ok ? `<span class="ok">${esc(t('correct'))}</span> <b>${esc(nameOf(target))}</b>` : `<span class="no">${esc(t('wrong'))} ${esc(nameOf(id))}</span> · <b>${esc(nameOf(target))}</b>`} <span>${esc(t('score'))} ${app.chal.score}/${app.chal.total}</span> <button data-ch="next">${esc(t('next'))}</button> <button data-ch="stop">${esc(t('stop'))}</button>`);
+  scene.set({ sel: [target], primary: null, target, dim: false });
+  const ORD = [...VERTEBRAE.map(v => v.id)];
+  const ia = ORD.indexOf(id.replace(/^D_|^N_/, '').split('-')[0]), ib = ORD.indexOf(target.replace(/^D_|^N_/, '').split('-')[0]);
+  const dir = ia < 0 || ib < 0 || ia === ib ? t('elsewhere') : ib > ia ? t('down') : t('up');
+  const ICK = '<svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>', IX = '<svg class="i" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+  banner(`${ok ? `<span class="ok">${ICK}${esc(t('correct'))}</span> <b>${esc(nameOf(target))}</b>` : `<span class="no">${IX}${esc(t('wrongIs')(nameOf(id), nameOf(target), dir))}</span>`} <span class="sc">${esc(t('score'))}: ${app.chal.score}/${app.chal.total}</span> <button class="primary" data-ch="next">${esc(t('next'))}</button> <button data-ch="stop">${esc(t('stop'))}</button>`);
 }
-function stopChal() { app.chal = null; $('#chalBtn').setAttribute('aria-pressed', 'false'); banner(''); scene.set({ sel: [], primary: null }); renderDetail(); }
+function stopChal() { app.chal = null; $('#chalBtn').setAttribute('aria-pressed', 'false'); $('#chalBtn').textContent = t('challenge'); banner(''); scene.set({ sel: [], primary: null, target: null }); renderDetail(); }
 function banner(html) { const b = $('#abanner'); b.innerHTML = html; b.style.display = html ? 'flex' : 'none'; }
 $('#abanner').addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (!b) return; b.dataset.ch === 'next' ? nextChal() : stopChal(); });
 $('#chalBtn').addEventListener('click', () => app.chal ? stopChal() : startChal());
@@ -410,7 +415,7 @@ function renderStepCard() {
     <div class="steph">${esc(tx(s.title))}</div><p class="steptext">${esc(tx(s.text))}</p>
     <div class="progress"><i style="width:${(app.step + 1) / n * 100}%"></i></div>
     ${dia ? `<div class="diabox">${dia}</div>` : ''}
-    ${s.state.link === 'map' ? `<div class="actions"><button class="btn primary" data-openmap>${esc(t('openMap'))}</button></div>` : ''}`;
+    ${s.state.link === 'map' ? `<div class="actions"><button class="btn" data-openmap>${esc(t('openMap'))}</button></div>` : ''}`;
   $('#stepDots').innerHTML = l.steps.map((_, i) => `<button class="${i === app.step ? 'on' : ''}" data-dot="${i}" aria-label="${i + 1}"></button>`).join('');
   $('#prevStep').disabled = app.step === 0; $('#nextStep').disabled = app.step === n - 1;
 }
@@ -435,10 +440,10 @@ function renderMap() {
   const m = app.map;
   $$('#mapModes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mm === m.mode));
   $('#mapIntro').textContent = m.mode === 'anat' ? t('mapIntroAnat') : t('mapIntroChart');
-  const sw = (cls, col = 'var(--ink)') => `<svg viewBox="0 0 34 8"><path class="lk on ${cls}" d="M1 4 H33" style="--lc:${col};opacity:1"/></svg>`;
+  const sw = (cls, col = 'var(--accent)') => `<svg viewBox="0 0 34 8"><path class="lk on ${cls}" d="M1 4 H33" style="--lc:${col};opacity:1"/></svg>`;
   $('#mapLegend').innerHTML = m.mode === 'anat'
     ? `<span>${sw('symp')}${esc(t('legSymp'))}</span><span>${sw('para')}${esc(t('legPara'))}</span><span>${sw('soma')}${esc(t('legSoma'))}</span>`
-    : `<span>${sw('chart', '#d98a1c')}${esc(t('legChart'))}</span>`;
+    : `<span>${sw('chart', 'var(--region-lumbar)')}${esc(t('legChart'))}</span>`;
   const inChart = (id) => Object.values(CHART_LINKS).some(a => a.includes(id));
   $('#olist').innerHTML = ORGANS.filter(o => m.mode === 'anat' || inChart(o.id)).map(o => {
     const segs = m.mode === 'anat' ? segRange(o) : Object.entries(CHART_LINKS).filter(([, a]) => a.includes(o.id)).map(([k]) => k).join(', ');
@@ -469,7 +474,7 @@ function renderMapDetail() {
       h += '</dl>';
     } else {
       const lv = Object.entries(CHART_LINKS).filter(([, a]) => a.includes(o.id)).map(([k]) => k);
-      h += `<dl><div><dt>${esc(t('chartTitle'))}</dt><dd>${segChips(lv)}</dd></div>${lv.map(k => VMAP[k] ? `<div><dt>${esc(tx(VMAP[k].name))}</dt><dd>${esc(tx(VMAP[k].chart.area))}<br><span style="color:var(--muted)">${esc(tx(VMAP[k].chart.sympt))}</span></dd></div>` : '').join('')}</dl>
+      h += `<dl><div><dt>${esc(t('chartTitle'))}</dt><dd>${segChips(lv)}</dd></div>${lv.map(k => VMAP[k] ? `<div><dt>${esc(tx(VMAP[k].name))}</dt><dd>${esc(tx(VMAP[k].chart.area))}<br><span style="color:var(--ink-muted)">${esc(tx(VMAP[k].chart.sympt))}</span></dd></div>` : '').join('')}</dl>
         <div class="chartbox"><p class="note" style="margin:0!important">${esc(t('chartNote'))}</p></div>`;
     }
     el.innerHTML = h; return;
@@ -519,7 +524,7 @@ function renderQuiz() {
     return `<div class="q"><h5>${i + 1}. ${esc(tx(q.q))}</h5>${q.o.map((o, j) => {
       const cls = a == null ? '' : j === q.a ? ' right' : j === a ? ' wrong' : '';
       return `<button class="opt${cls}" data-q="${i}" data-o="${j}" ${a != null ? 'disabled' : ''}>${esc(tx(o))}</button>`;
-    }).join('')}${a != null ? `<div class="why">${esc(tx(q.why))}</div>` : ''}</div>`;
+    }).join('')}${a != null ? `<div class="verdict ${a === q.a ? 'ok' : 'no'}">${a === q.a ? '<svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>' + esc(t('right')) : '<svg class="i" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>' + esc(t('notThis'))}</div><div class="why">${esc(tx(q.why))}</div>` : ''}</div>`;
   }).join('');
 }
 $('#qgrid').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; app.quiz[b.dataset.q] = +b.dataset.o; renderQuiz(); });
@@ -635,7 +640,7 @@ function applyLang() {
   if (app.view === 'lessons' && app.lesson) { renderLessonList(); renderStepCard(); }
   if (app.view === 'map') renderMap();
   if (app.view === 'quiz') renderQuiz();
-  if (app.chal) nextChal();
+  if (app.chal) { $('#chalBtn').textContent = t('challengeStop'); nextChal(); }
   renderPresentCap();
 }
 $('#langs').addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (!b) return; app.lang = b.dataset.lang; store.set('se-lang', app.lang); applyLang(); });

@@ -4,19 +4,19 @@
 const L = (es, en) => ({ es, en });
 
 export const REGIONS = {
-  cervical: { name: L('Cervical', 'Cervical'), color: '#2f6fdb', count: L('7 vértebras · C1–C7', '7 vertebrae · C1–C7'),
+  cervical: { name: L('Cervical', 'Cervical'), color: 'var(--region-cervical)', count: L('7 vértebras · C1–C7', '7 vertebrae · C1–C7'),
     curve: L('Lordosis (curva hacia adelante)', 'Lordosis (curves forward)'),
     plain: L('El cuello. Sostiene la cabeza (unos 5 kg) y es la zona más móvil de la columna.', 'The neck. It holds up the head (about 5 kg / 11 lb) and is the most mobile part of the spine.') },
-  thoracic: { name: L('Torácica (dorsal)', 'Thoracic'), color: '#2f9e5b', count: L('12 vértebras · T1–T12', '12 vertebrae · T1–T12'),
+  thoracic: { name: L('Torácica (dorsal)', 'Thoracic'), color: 'var(--region-toracica)', count: L('12 vértebras · T1–T12', '12 vertebrae · T1–T12'),
     curve: L('Cifosis (curva hacia atrás)', 'Kyphosis (curves backward)'),
     plain: L('La espalda alta y media. Cada vértebra se une a un par de costillas, así que es la zona más estable.', 'The upper and middle back. Each vertebra joins a pair of ribs, which makes it the most stable region.') },
-  lumbar: { name: L('Lumbar', 'Lumbar'), color: '#d98a1c', count: L('5 vértebras · L1–L5', '5 vertebrae · L1–L5'),
+  lumbar: { name: L('Lumbar', 'Lumbar'), color: 'var(--region-lumbar)', count: L('5 vértebras · L1–L5', '5 vertebrae · L1–L5'),
     curve: L('Lordosis (curva hacia adelante)', 'Lordosis (curves forward)'),
     plain: L('La zona baja de la espalda. Soporta casi todo el peso del tronco, por eso sus vértebras son las más grandes.', 'The lower back. It carries most of the upper body’s weight, so its vertebrae are the largest.') },
-  sacral: { name: L('Sacro', 'Sacrum'), color: '#d0453f', count: L('5 vértebras fusionadas · S1–S5', '5 fused vertebrae · S1–S5'),
+  sacral: { name: L('Sacro', 'Sacrum'), color: 'var(--region-sacro)', count: L('5 vértebras fusionadas · S1–S5', '5 fused vertebrae · S1–S5'),
     curve: L('Cifosis sacra', 'Sacral kyphosis'),
     plain: L('Un hueso triangular que une la columna con la pelvis.', 'A triangular bone that joins the spine to the pelvis.') },
-  coccygeal: { name: L('Cóccix', 'Coccyx'), color: '#8a5cc7', count: L('3–5 vértebras fusionadas', '3–5 fused vertebrae'),
+  coccygeal: { name: L('Cóccix', 'Coccyx'), color: 'var(--region-coccix)', count: L('3–5 vértebras fusionadas', '3–5 fused vertebrae'),
     curve: L('Continúa la curva del sacro', 'Continues the sacral curve'),
     plain: L('La "colita". Ancla músculos del piso pélvico.', 'The tailbone. It anchors pelvic floor muscles.') }
 };

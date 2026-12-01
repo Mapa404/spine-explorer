@@ -15,7 +15,7 @@ export const LESSON_GROUPS = {
 };
 
 export const LESSONS = [
-  { id: 'regiones', group: 'base', color: '#2f6fdb',
+  { id: 'regiones', group: 'base', color: 'var(--region-cervical)',
     title: L('Regiones y curvas', 'Regions and curves'),
     sub: L('33 vértebras, 5 regiones, 4 curvas', '33 vertebrae, 5 regions, 4 curves'),
     steps: [
@@ -38,7 +38,7 @@ export const LESSONS = [
         L('Vista de costado, la columna no es recta: el cuello y la zona lumbar se curvan hacia adelante (lordosis) y el tórax y el sacro hacia atrás (cifosis). Las curvas funcionan como un resorte que reparte la carga y amortigua cada paso.', 'Seen from the side, the spine is not straight: the neck and lower back curve forward (lordosis) and the chest and sacrum curve backward (kyphosis). The curves work like a spring that spreads the load and cushions every step.'),
         { cam: 'left', color: 'natural', show: { ctx: true, ribs: false } })
     ] },
-  { id: 'vertebra', group: 'base', color: '#2f6fdb',
+  { id: 'vertebra', group: 'base', color: 'var(--region-cervical)',
     title: L('Anatomía de una vértebra', 'Anatomy of a vertebra'),
     sub: L('Cuerpo, arco, apófisis y carillas', 'Body, arch, processes and facets'),
     steps: [
@@ -64,7 +64,7 @@ export const LESSONS = [
         L('Compará: la cervical es chica y tiene agujeros para la arteria vertebral; la torácica tiene carillas para las costillas; la lumbar tiene el cuerpo más grande.', 'Compare them: the cervical one is small and has holes for the vertebral artery; the thoracic one has facets for the ribs; the lumbar one has the largest body.'),
         { cam: 'oblique', color: 'regions', sel: ['C5', 'T6', 'L3'], explode: 0.6, show: { ribs: false, ctx: false, nerves: false, cord: false } })
     ] },
-  { id: 'disco', group: 'base', color: '#d98a1c',
+  { id: 'disco', group: 'base', color: 'var(--region-lumbar)',
     title: L('El disco y la hernia', 'The disc and herniation'),
     sub: L('Núcleo, anillo, protrusión y hernia', 'Nucleus, annulus, bulge and herniation'),
     steps: [
@@ -84,7 +84,7 @@ export const LESSONS = [
         L('La mayoría de las hernias mejora en semanas o meses sin cirugía: el cuerpo reabsorbe parte del material. Mantenerse activo dentro de lo tolerable suele ayudar. La cirugía se reserva para casos con debilidad que avanza o dolor que no cede.', 'Most herniations improve over weeks or months without surgery: the body reabsorbs some of the material. Staying active within comfort usually helps. Surgery is kept for cases with worsening weakness or pain that does not settle.'),
         { cam: 'oblique', sel: ['D_L4-L5'], focus: 'L4', dia: ['disc', 'healed'] })
     ] },
-  { id: 'medula', group: 'nerv', color: '#c9a227',
+  { id: 'medula', group: 'nerv', color: 'var(--region-nervio)',
     title: L('Médula y cola de caballo', 'Spinal cord and cauda equina'),
     sub: L('Dónde termina la médula y por qué importa', 'Where the cord ends and why it matters'),
     steps: [
@@ -101,7 +101,7 @@ export const LESSONS = [
         L('Como abajo de L2 no hay médula, la punción lumbar se hace entre L3–L4 o L4–L5. La aguja corre las raíces, que flotan en el líquido cefalorraquídeo, sin lesionar la médula.', 'Because there is no cord below L2, a lumbar puncture is done at L3–L4 or L4–L5. The needle pushes aside the roots, which float in cerebrospinal fluid, without touching the cord.'),
         { cam: 'left', sel: ['L3', 'L4', 'D_L3-L4'], focus: 'L4', show: { cord: true, nerves: true }, ghost: true })
     ] },
-  { id: 'raices', group: 'nerv', color: '#c9a227',
+  { id: 'raices', group: 'nerv', color: 'var(--region-nervio)',
     title: L('Raíces nerviosas', 'Nerve roots'),
     sub: L('Cómo se nombran y por dónde salen', 'How they are named and where they exit'),
     steps: [
@@ -118,7 +118,7 @@ export const LESSONS = [
         L('El nervio L4 sale entre L4 y L5. Este detalle importa: una hernia en L4–L5 suele comprimir la raíz L5, que pasa por ahí para salir un nivel más abajo.', 'The L4 nerve exits between L4 and L5. This matters: a herniation at L4–L5 usually pinches the L5 root, which passes by on its way to exit one level lower.'),
         { cam: 'left', sel: ['L4', 'N_L4', 'N_L5'], focus: 'L4', show: { nerves: true } })
     ] },
-  { id: 'dermatomas', group: 'nerv', color: '#c9a227',
+  { id: 'dermatomas', group: 'nerv', color: 'var(--region-nervio)',
     title: L('Dermatomas y miotomas', 'Dermatomes and myotomes'),
     sub: L('El mapa de la piel y los músculos', 'The map of skin and muscles'),
     steps: [
@@ -138,7 +138,7 @@ export const LESSONS = [
         L('Cada raíz también mueve un grupo de músculos. Pararse en talones prueba L4–L5 y en puntas de pie prueba S1. Si una raíz está comprimida, puede haber debilidad en su miotoma.', 'Each root also moves a group of muscles. Walking on the heels tests L4–L5 and on tiptoes tests S1. If a root is compressed, its myotome may get weak.'),
         { cam: 'left', sel: ['N_L4','N_L5','N_S1'], focus: 'L5', show: { nerves: true }, dia: ['derm', 'leg'] })
     ] },
-  { id: 'reflejos', group: 'nerv', color: '#c9a227',
+  { id: 'reflejos', group: 'nerv', color: 'var(--region-nervio)',
     title: L('Reflejos', 'Reflexes'),
     sub: L('El arco reflejo y los que se evalúan', 'The reflex arc and the ones tested'),
     steps: [
@@ -155,7 +155,7 @@ export const LESSONS = [
         L('En el brazo: el bicipital prueba C5–C6 y el tricipital prueba C7.', 'In the arm: the biceps reflex tests C5–C6 and the triceps reflex tests C7.'),
         { cam: 'left', sel: ['N_C5', 'N_C6', 'N_C7'], focus: 'C6', show: { nerves: true }, dia: ['reflex', 'arc'] })
     ] },
-  { id: 'autonomo', group: 'nerv', color: '#c9a227',
+  { id: 'autonomo', group: 'nerv', color: 'var(--region-nervio)',
     title: L('La columna y los órganos', 'The spine and the organs'),
     sub: L('Sistema autónomo, dolor referido y la tabla quiropráctica', 'Autonomic system, referred pain and the chiropractic chart'),
     steps: [
@@ -172,7 +172,7 @@ export const LESSONS = [
         L('La tabla de los consultorios asocia cada vértebra con órganos y síntomas. Parte coincide con la anatomía (qué segmentos inervan qué órganos). Lo que no tiene respaldo científico es que una vértebra desalineada cause enfermedades en esos órganos. En el mapa de inervación podés comparar las dos versiones.', 'The chart in clinics links each vertebra to organs and symptoms. Part of it matches anatomy (which segments supply which organs). What is not supported by scientific evidence is that a misaligned vertebra causes disease in those organs. You can compare both versions in the innervation map.'),
         { cam: 'oblique', color: 'regions', show: { nerves: true }, link: 'map' })
     ] },
-  { id: 'postura', group: 'clin', color: '#d0453f',
+  { id: 'postura', group: 'clin', color: 'var(--region-sacro)',
     title: L('Postura y curvas alteradas', 'Posture and altered curves'),
     sub: L('Hiperlordosis, hipercifosis, cuello de texto, escoliosis', 'Hyperlordosis, hyperkyphosis, text neck, scoliosis'),
     steps: [
@@ -192,7 +192,7 @@ export const LESSONS = [
         L('Es una curva lateral con rotación de las vértebras, que se ve de frente o de espalda. La forma más común aparece en la adolescencia sin causa conocida (idiopática). Se controla con radiografías y, según el grado, con corsé o cirugía.', 'A sideways curve with rotation of the vertebrae, seen from the front or back. The most common form appears in adolescence with no known cause (idiopathic). It is monitored with X-rays and, depending on severity, treated with a brace or surgery.'),
         { cam: 'back', show: { ribs: true, ctx: true }, dia: ['posture', 'scoliosis'] })
     ] },
-  { id: 'ajuste', group: 'clin', color: '#d0453f',
+  { id: 'ajuste', group: 'clin', color: 'var(--region-sacro)',
     title: L('El ajuste quiropráctico', 'The chiropractic adjustment'),
     sub: L('Qué pasa en la articulación y qué dice la evidencia', 'What happens in the joint and what the evidence says'),
     steps: [

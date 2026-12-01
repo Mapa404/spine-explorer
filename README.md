@@ -31,3 +31,7 @@ Para verlo en local: `python3 -m http.server` en la carpeta y abrir `http://loca
 Contenido educativo: no reemplaza la consulta con un profesional de la salud.
 
 Diseñado por [Mapa Bianchi](https://mapabianchi.online).
+
+## Diseño
+
+Usa el sistema de diseño **Cuaderno** (Fraunces para títulos, Atkinson Hyperlegible para texto, paleta terracota y verde con colores por región anatómica). Los tokens viven en `css/styles.css` y la escena 3D los lee en tiempo real, así que el modelo cambia de color con el tema.

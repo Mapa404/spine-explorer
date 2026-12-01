@@ -270,20 +270,28 @@ export class SpineScene {
   }
 
   // ---------- estado ----------
-  regionColor(id) { return this.regions[REGION_OF(id)].color; }
+  tok(v) {
+    const m = /var\((--[\w-]+)\)/.exec(v); if (!m) return v;
+    return getComputedStyle(document.documentElement).getPropertyValue(m[1]).trim() || '#999999';
+  }
+  regionColor(id) { return this.tok(this.regions[REGION_OF(id)].color); }
   setTheme(t) { this.state.theme = t; this.apply(); }
 
   apply() {
-    const st = this.state; const accent = st.theme === 'dark' ? '#7aa2ff' : '#1d4ed8';
+    const st = this.state; const T = (n) => this.tok(`var(--${n})`);
+    const accent = T('accent'), hl = T('highlight');
+    const baseOf = { disc: T('region-disco'), nerve: T('region-nervio'), cord: T('region-medula'), vertebra: T('bone') };
+    const ctxBone = T('bone');
     const hasSel = st.sel.size > 0;
     this.objects.forEach((o, id) => {
       const kind = o.kind;
-      let base = kind === 'disc' ? '#b9c8dc' : kind === 'nerve' ? '#f0b429' : kind === 'cord' ? '#f3d27a' : '#efe6d3';
+      let base = baseOf[kind];
       if (st.color === 'regions' && (kind === 'vertebra' || kind === 'nerve')) base = this.regionColor(id);
       let color = base, opacity = 1;
       const isSel = st.sel.has(id), isPrim = st.primary === id;
-      if (isPrim) color = kind === 'nerve' || kind === 'cord' ? '#e5383b' : accent;
-      else if (hasSel && isSel) color = st.color === 'regions' ? base : (kind === 'nerve' || kind === 'cord' ? '#e5383b' : accent);
+      if (st.target === id) color = hl;
+      else if (isPrim) color = accent;
+      else if (hasSel && isSel) color = st.color === 'regions' ? base : accent;
       else if (hasSel && st.dim) { opacity = kind === 'nerve' ? 0.25 : 0.32; }
       if ((kind === 'vertebra' || kind === 'disc') && !isSel && !isPrim) {
         opacity = Math.min(opacity, st.ghost ? 0.2 : st.boneOpacity);
@@ -305,6 +313,7 @@ export class SpineScene {
     });
     const ctxVis = st.show.ctx && !st.iso && st.explode < 0.02;
     const ctxOp = st.ghost ? 0.12 : hasSel && st.dim ? 0.35 : Math.min(st.boneOpacity, 0.95);
+    this.ctx.concat(this.ribs).forEach(m => m.material.color.set(ctxBone));
     this.ctx.forEach(m => { m.visible = ctxVis; m.material.transparent = true; m.material.opacity = ctxOp; m.material.depthWrite = ctxOp > 0.9; });
     const ribVis = st.show.ribs && !st.iso && st.explode < 0.02;
     this.ribs.forEach(m => { m.visible = ribVis; m.material.transparent = true; m.material.opacity = st.ghost ? 0.12 : hasSel && st.dim ? 0.3 : Math.min(st.boneOpacity, 0.9); m.material.depthWrite = false; });
@@ -323,7 +332,7 @@ export class SpineScene {
   set(patch) {
     const st = this.state;
     if (patch.show) st.show = { ...st.show, ...patch.show };
-    ['color', 'iso', 'explode', 'boneOpacity', 'ghost', 'dim'].forEach(k => { if (k in patch) st[k] = patch[k]; });
+    ['color', 'iso', 'explode', 'boneOpacity', 'ghost', 'dim', 'target'].forEach(k => { if (k in patch) st[k] = patch[k]; });
     if ('sel' in patch) st.sel = new Set(patch.sel || []);
     if ('primary' in patch) st.primary = patch.primary;
     if ('parts' in patch) st.parts = patch.parts;
