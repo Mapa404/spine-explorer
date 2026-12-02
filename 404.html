@@ -10,15 +10,16 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/styles.css">
 <style>
   .nf{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
-  .nf h1{margin:0;font-family:var(--font-display);font-weight:600;font-size:48px;line-height:52px;color:var(--ink)}
-  .nf p{margin:0;font-size:18px;line-height:28px;color:var(--ink-muted);max-width:32ch}
+  .nf h1{margin:0;font-weight:600;font-size:24px;line-height:30px;color:var(--ink)}
+  .nf p{margin:0;font-size:14px;line-height:22px;color:var(--ink-muted);max-width:36ch}
+  .nf{background-color:var(--bg);background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:24px 24px}
   .nf .pills{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:8px}
-  .nf .pills i{display:block;height:12px;border-radius:999px;background:var(--surface-3)}
-  .nf .pills i.miss{background:none;border:2px dashed var(--primary)}
+  .nf .pills i{display:block;height:12px;background:var(--surface-3)}
+  .nf .pills i.miss{background:var(--highlight)}
   .nf footer{border:0;justify-content:center}
 </style>
 </head>

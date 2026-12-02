@@ -87,7 +87,7 @@ export function organMap({ lang, mode, sel, t }) {
   };
   const linkSvg = links.map(lk => {
     const on = active(lk); const rc = regionOf(lk.from);
-    const col = lk.type === 'chart' ? REGIONS[rc].color : 'var(--accent)';
+    const col = lk.type === 'chart' ? REGIONS[rc].color : 'var(--ink)';
     return `<path class="lk ${lk.type}${on ? ' on' : ''}" d="${path(lk)}" style="--lc:${col}"/>`;
   });
   // las activas arriba

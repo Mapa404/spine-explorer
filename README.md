@@ -35,4 +35,4 @@ Diseñado por [Mapa Bianchi](https://mapabianchi.online).
 
 ## Diseño
 
-Usa el sistema de diseño **Cuaderno** (Fraunces para títulos, Atkinson Hyperlegible para texto, paleta terracota y verde con colores por región anatómica). Los tokens viven en `css/styles.css` y la escena 3D los lee en tiempo real, así que el modelo cambia de color con el tema.
+Usa el sistema de diseño **Spine Explorer (grafito)**: IBM Plex Mono, esquinas rectas, grilla de 24 px, bordes de 1 px y etiquetas en mayúsculas. La interfaz es grafito y neutra; el color lo ponen solo las regiones de la columna. Los tokens viven en `css/styles.css` y la escena 3D los lee en tiempo real (selección en grafito, hover y desafío en el color de resaltado).

@@ -8,8 +8,8 @@
 <meta name="keywords" content="columna vertebral, vértebras, atlas 3D, médula espinal, raíces nerviosas, dermatomas, hernia de disco, quiropráctica, tabla quiropráctica, inervación, spine, chiropractic, vertebrae">
 <meta name="author" content="Mapa Bianchi">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#fff8f1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1c1714" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12161a" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://spine-explorer.vercel.app/">
 <link rel="alternate" hreflang="es" href="https://spine-explorer.vercel.app/?lang=es">
 <link rel="alternate" hreflang="en" href="https://spine-explorer.vercel.app/?lang=en">
@@ -36,7 +36,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Spine Explorer","url":"https://spine-explorer.vercel.app/","description":"Atlas 3D interactivo de la columna vertebral con lecciones sobre discos, médula, raíces nerviosas, dermatomas e inervación de órganos.","inLanguage":["es","en"],"applicationCategory":"EducationalApplication","operatingSystem":"Web","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Mapa Bianchi","url":"https://mapabianchi.online"},"educationalUse":["Autoaprendizaje","Educación de pacientes"],"teaches":["Anatomía de la columna vertebral","Raíces nerviosas y dermatomas","Inervación autónoma"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/styles.css">
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 <link rel="modulepreload" href="/vendor/three/three.module.min.js">
@@ -49,7 +49,7 @@
   <header class="top">
     <div class="brand">
       <div>
-        <h1>Spine Explorer</h1>
+        <h1>SPINE <em>EXPLORER</em></h1>
         <p data-i18n="tagline">Aprendé cómo funciona la columna</p>
       </div>
     </div>
@@ -105,7 +105,7 @@
             <button data-v="right" data-i18n="vRight">Lateral der.</button>
             <button data-v="top" data-i18n="vTop">Superior</button>
           </div>
-          <div class="seg atlas-only" role="group"><button id="chalBtn" aria-pressed="false" data-i18n="challenge">Empezar desafío</button></div>
+          <div class="seg atlas-only" role="group"><button id="chalBtn" aria-pressed="false" data-i18n="challenge">Desafío</button></div>
           <div class="seg" role="group" id="colorModes" aria-label="Colores" data-i18n-aria="aColors">
             <button data-m="natural" aria-pressed="true" data-i18n="cNatural">Natural</button>
             <button data-m="regions" aria-pressed="false" data-i18n="cRegions">Regiones</button>

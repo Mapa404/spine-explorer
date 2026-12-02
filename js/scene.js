@@ -279,7 +279,7 @@ export class SpineScene {
 
   apply() {
     const st = this.state; const T = (n) => this.tok(`var(--${n})`);
-    const accent = T('accent'), hl = T('highlight');
+    const accent = T('primary'), hl = T('highlight');
     const baseOf = { disc: T('region-disco'), nerve: T('region-nervio'), cord: T('region-medula'), vertebra: T('bone') };
     const ctxBone = T('bone');
     const hasSel = st.sel.size > 0;
@@ -289,7 +289,7 @@ export class SpineScene {
       if (st.color === 'regions' && (kind === 'vertebra' || kind === 'nerve')) base = this.regionColor(id);
       let color = base, opacity = 1;
       const isSel = st.sel.has(id), isPrim = st.primary === id;
-      if (st.target === id) color = hl;
+      if (st.target === id || (st.hover === id && !isPrim)) color = hl;
       else if (isPrim) color = accent;
       else if (hasSel && isSel) color = st.color === 'regions' ? base : accent;
       else if (hasSel && st.dim) { opacity = kind === 'nerve' ? 0.25 : 0.32; }
@@ -332,7 +332,7 @@ export class SpineScene {
   set(patch) {
     const st = this.state;
     if (patch.show) st.show = { ...st.show, ...patch.show };
-    ['color', 'iso', 'explode', 'boneOpacity', 'ghost', 'dim', 'target'].forEach(k => { if (k in patch) st[k] = patch[k]; });
+    ['color', 'iso', 'explode', 'boneOpacity', 'ghost', 'dim', 'target', 'hover'].forEach(k => { if (k in patch) st[k] = patch[k]; });
     if ('sel' in patch) st.sel = new Set(patch.sel || []);
     if ('primary' in patch) st.primary = patch.primary;
     if ('parts' in patch) st.parts = patch.parts;

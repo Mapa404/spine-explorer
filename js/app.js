@@ -12,7 +12,7 @@ const UI = {
     aSections: 'Secciones', aTheme: 'Tema', aLight: 'Modo claro', aDark: 'Modo oscuro', aFilter: 'Filtrar estructuras', aCam: 'Vista de cámara', aColors: 'Colores', aBone: 'Opacidad del hueso', aExplode: 'Separar vértebras', aPrev: 'Paso anterior', aNext: 'Paso siguiente', aSource: 'Fuente', aSearch: 'Buscar', aCanvas: 'Modelo 3D de la columna. Usá la lista Estructuras para elegir con el teclado.', aStep: 'Ir al paso', navAtlas: 'Atlas 3D', navMap: 'Inervación', navLessons: 'Lecciones', navQuiz: 'Repaso',
     search: 'Buscar vértebra, nervio, órgano…', present: 'Presentar', exitPresent: 'Salir de la presentación', skip: 'Saltar al contenido',
     structures: 'Estructuras', filterPh: 'Filtrar: L5, ciático, disco…', lessons: 'Lecciones', loading: 'Cargando modelo 3D…', loadErr: 'No se pudo cargar el modelo 3D. Probá recargar la página.',
-    vFront: 'Frontal', vBack: 'Posterior', vLeft: 'Lateral izq.', vRight: 'Lateral der.', vTop: 'Superior', challenge: 'Empezar desafío', challengeStop: 'Terminar desafío',
+    vFront: 'Frontal', vBack: 'Posterior', vLeft: 'Lateral izq.', vRight: 'Lateral der.', vTop: 'Superior', challenge: 'Desafío', challengeStop: 'Terminar desafío',
     cNatural: 'Natural', cRegions: 'Regiones', tNerves: 'Nervios', tCord: 'Médula', tDiscs: 'Discos', tRibs: 'Costillas', tCtx: 'Cráneo y pelvis', tBone: 'Hueso', tExplode: 'Separar', tRotate: 'Girar',
     hint: 'Arrastrá para rotar · rueda o pellizco para zoom · clic para elegir', play: 'Reproducir', pause: 'Pausa', hintLesson: '← → para avanzar · Espacio para reproducir · podés rotar el modelo',
     detail: 'Detalle', step: 'Paso actual', mapTitle: 'Mapa de inervación', mAnat: 'Anatomía', mChart: 'Tabla quiropráctica', organsList: 'Órganos y zonas',
@@ -51,7 +51,7 @@ const UI = {
     aSections: 'Sections', aTheme: 'Theme', aLight: 'Light mode', aDark: 'Dark mode', aFilter: 'Filter structures', aCam: 'Camera view', aColors: 'Colors', aBone: 'Bone opacity', aExplode: 'Separate vertebrae', aPrev: 'Previous step', aNext: 'Next step', aSource: 'Source', aSearch: 'Search', aCanvas: '3D model of the spine. Use the Structures list to choose with the keyboard.', aStep: 'Go to step', navAtlas: '3D Atlas', navMap: 'Innervation', navLessons: 'Lessons', navQuiz: 'Review',
     search: 'Search vertebra, nerve, organ…', present: 'Present', exitPresent: 'Exit presentation', skip: 'Skip to content',
     structures: 'Structures', filterPh: 'Filter: L5, sciatic, disc…', lessons: 'Lessons', loading: 'Loading 3D model…', loadErr: 'The 3D model could not load. Try reloading the page.',
-    vFront: 'Front', vBack: 'Back', vLeft: 'Left side', vRight: 'Right side', vTop: 'Top', challenge: 'Start challenge', challengeStop: 'End challenge',
+    vFront: 'Front', vBack: 'Back', vLeft: 'Left side', vRight: 'Right side', vTop: 'Top', challenge: 'Challenge', challengeStop: 'End challenge',
     cNatural: 'Natural', cRegions: 'Regions', tNerves: 'Nerves', tCord: 'Cord', tDiscs: 'Discs', tRibs: 'Ribs', tCtx: 'Skull & pelvis', tBone: 'Bone', tExplode: 'Separate', tRotate: 'Rotate',
     hint: 'Drag to rotate · scroll or pinch to zoom · click to select', play: 'Play', pause: 'Pause', hintLesson: '← → to step · Space to play · you can rotate the model',
     detail: 'Detail', step: 'Current step', mapTitle: 'Innervation map', mAnat: 'Anatomy', mChart: 'Chiropractic chart', organsList: 'Organs and areas',
@@ -155,7 +155,9 @@ function onPick(id) {
   if (app.view === 'lessons') { if (id) { app.sel = id; showLabel(id); } return; }
   select(id);
 }
+let hoverId = null;
 function onHover(id, e) {
+  if (id !== hoverId) { hoverId = id; scene.set({ hover: app.chal ? null : id }); }
   const tip = $('#atip');
   if (!id || !e) { tip.style.display = 'none'; return; }
   const r = $('#aview').getBoundingClientRect();
@@ -359,7 +361,7 @@ function nextChal() {
   scene.set({ target: null });
   let id; do { id = CHAL_POOL[Math.floor(Math.random() * CHAL_POOL.length)]; } while (id === app.chal.target);
   app.chal.target = id; scene.set({ sel: [], primary: null });
-  banner(`<span>${esc(t('find'))}</span> <b>${esc(nameOf(id))}</b> <span class="sc">${esc(t('score'))}: ${app.chal.score}/${app.chal.total}</span> <button data-ch="stop">${esc(t('stop'))}</button>`);
+  banner(`<span>${esc(t('find'))}:</span> <b>${esc(nameOf(id))}</b> <span class="sc">${esc(t('score'))}: ${app.chal.score}/${app.chal.total}</span> <button data-ch="stop">${esc(t('stop'))}</button>`);
 }
 function chalAnswer(id) {
   if (!id || !app.chal.target) return;
@@ -448,7 +450,7 @@ function renderMap() {
   const m = app.map;
   $$('#mapModes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mm === m.mode));
   $('#mapIntro').textContent = m.mode === 'anat' ? t('mapIntroAnat') : t('mapIntroChart');
-  const sw = (cls, col = 'var(--accent)') => `<svg viewBox="0 0 34 8"><path class="lk on ${cls}" d="M1 4 H33" style="--lc:${col};opacity:1"/></svg>`;
+  const sw = (cls, col = 'var(--ink)') => `<svg viewBox="0 0 34 8"><path class="lk on ${cls}" d="M1 4 H33" style="--lc:${col};opacity:1"/></svg>`;
   $('#mapLegend').innerHTML = m.mode === 'anat'
     ? `<span>${sw('symp')}${esc(t('legSymp'))}</span><span>${sw('para')}${esc(t('legPara'))}</span><span>${sw('soma')}${esc(t('legSoma'))}</span>`
     : `<span>${sw('chart', 'var(--region-lumbar)')}${esc(t('legChart'))}</span>`;
