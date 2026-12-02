@@ -7,7 +7,9 @@ import { organMap, dermFigure, lessonDiagram } from './diagrams.js';
 // ---------- textos de interfaz ----------
 const UI = {
   es: {
-    tagline: 'Aprendé cómo funciona la columna', navAtlas: 'Atlas 3D', navMap: 'Inervación', navLessons: 'Lecciones', navQuiz: 'Repaso',
+    tagline: 'Aprendé cómo funciona la columna',
+    metaDesc: 'Atlas 3D interactivo de la columna: vértebras, discos, médula, raíces nerviosas y mapa de inervación. Para pacientes, estudiantes y quiroprácticos.',
+    aSections: 'Secciones', aTheme: 'Tema', aLight: 'Modo claro', aDark: 'Modo oscuro', aFilter: 'Filtrar estructuras', aCam: 'Vista de cámara', aColors: 'Colores', aBone: 'Opacidad del hueso', aExplode: 'Separar vértebras', aPrev: 'Paso anterior', aNext: 'Paso siguiente', aSource: 'Fuente', aSearch: 'Buscar', aCanvas: 'Modelo 3D de la columna. Usá la lista Estructuras para elegir con el teclado.', aStep: 'Ir al paso', navAtlas: 'Atlas 3D', navMap: 'Inervación', navLessons: 'Lecciones', navQuiz: 'Repaso',
     search: 'Buscar vértebra, nervio, órgano…', present: 'Presentar', exitPresent: 'Salir de la presentación', skip: 'Saltar al contenido',
     structures: 'Estructuras', filterPh: 'Filtrar: L5, ciático, disco…', lessons: 'Lecciones', loading: 'Cargando modelo 3D…', loadErr: 'No se pudo cargar el modelo 3D. Probá recargar la página.',
     vFront: 'Frontal', vBack: 'Posterior', vLeft: 'Lateral izq.', vRight: 'Lateral der.', vTop: 'Superior', challenge: 'Empezar desafío', challengeStop: 'Terminar desafío',
@@ -44,7 +46,9 @@ const UI = {
     quizScore: (a, b) => `${a} de ${b} correctas`
   },
   en: {
-    tagline: 'Learn how the spine works', navAtlas: '3D Atlas', navMap: 'Innervation', navLessons: 'Lessons', navQuiz: 'Review',
+    tagline: 'Learn how the spine works',
+    metaDesc: 'Interactive 3D atlas of the spine: vertebrae, discs, spinal cord, nerve roots and an innervation map. For patients, students and chiropractors.',
+    aSections: 'Sections', aTheme: 'Theme', aLight: 'Light mode', aDark: 'Dark mode', aFilter: 'Filter structures', aCam: 'Camera view', aColors: 'Colors', aBone: 'Bone opacity', aExplode: 'Separate vertebrae', aPrev: 'Previous step', aNext: 'Next step', aSource: 'Source', aSearch: 'Search', aCanvas: '3D model of the spine. Use the Structures list to choose with the keyboard.', aStep: 'Go to step', navAtlas: '3D Atlas', navMap: 'Innervation', navLessons: 'Lessons', navQuiz: 'Review',
     search: 'Search vertebra, nerve, organ…', present: 'Present', exitPresent: 'Exit presentation', skip: 'Skip to content',
     structures: 'Structures', filterPh: 'Filter: L5, sciatic, disc…', lessons: 'Lessons', loading: 'Loading 3D model…', loadErr: 'The 3D model could not load. Try reloading the page.',
     vFront: 'Front', vBack: 'Back', vLeft: 'Left side', vRight: 'Right side', vTop: 'Top', challenge: 'Start challenge', challengeStop: 'End challenge',
@@ -141,6 +145,7 @@ function initScene() {
   scene.onFrame = onFrame;
   scene.load('/assets/spine.glb', '/assets/landmarks.json').then(() => {
     $('#amsg').style.display = 'none';
+    const cv = $('#three canvas'); if (cv) cv.setAttribute('aria-label', t('aCanvas'));
     route();
   }).catch(err => { console.error(err); $('#amsg').textContent = t('loadErr'); });
 }
@@ -257,7 +262,7 @@ function renderDetail() {
   if (!id) {
     el.innerHTML = `<div class="welcome"><h3>${esc(t('welcomeT'))}</h3><p>${esc(t('welcomeP'))}</p>
       <div class="stats"><div class="stat"><b>33</b><span>${esc(t('sVert'))}</span></div><div class="stat"><b>23</b><span>${esc(t('sDisc'))}</span></div><div class="stat"><b>31</b><span>${esc(t('sNerve'))}</span></div><div class="stat"><b>5</b><span>${esc(t('sReg'))}</span></div></div>
-      <h6>${esc(t('navAtlas'))}</h6><ol>${t('welcomeSteps').map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+      <h4>${esc(t('navAtlas'))}</h4><ol>${t('welcomeSteps').map(s => `<li>${esc(s)}</li>`).join('')}</ol>
       ${Object.values(REGIONS).map(r => `<p class="reg"><span class="chip"><i style="background:${r.color}"></i>${esc(tx(r.name))}</span> ${esc(tx(r.plain))}</p>`).join('')}</div>`;
     return;
   }
@@ -275,8 +280,8 @@ function renderDetail() {
     h = `${chip}<h3>${esc(tx(v.name))}</h3><p class="lead">${esc(tx(v.plain))}</p>
       <dl><div><dt>${esc(t('region'))}</dt><dd>${esc(tx(R.count))}</dd></div><div><dt>${esc(t('curve'))}</dt><dd>${esc(tx(R.curve))}</dd></div>${nerves}</dl>
       <div class="actions">${app.iso === id ? `<button class="btn" data-act="unisolate">${esc(t('showAllBtn'))}</button>` : `<button class="btn" data-act="isolate">${esc(t('isolate'))}</button>`}${canParts ? `<button class="btn" data-act="parts" aria-pressed="${!!app.parts}">${esc(t('parts'))}</button>` : ''}</div>
-      <h6>${esc(t('features'))}</h6><ul>${v.features[app.lang].map(f => `<li>${esc(f)}</li>`).join('')}</ul>
-      <h6>${esc(t('clinical'))}</h6><ul>${v.clinical[app.lang].map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+      <h4>${esc(t('features'))}</h4><ul>${v.features[app.lang].map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+      <h4>${esc(t('clinical'))}</h4><ul>${v.clinical[app.lang].map(f => `<li>${esc(f)}</li>`).join('')}</ul>
       ${chartBox(v)}
       ${lessons ? `<div class="actions stack">${lessons}</div>` : ''}`;
   } else if (id.startsWith('D_')) {
@@ -303,7 +308,7 @@ function renderDetail() {
 }
 function chartBox(v) {
   if (!v.chart) return '';
-  return `<div class="chartbox"><h6><svg class="i" viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>${esc(t('chartTitle'))}</h6>
+  return `<div class="chartbox"><h4><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>${esc(t('chartTitle'))}</h4>
     <dl><div><dt>${esc(t('chartArea'))}</dt><dd>${esc(tx(v.chart.area))}</dd></div><div><dt>${esc(t('chartSym'))}</dt><dd>${esc(tx(v.chart.sympt))}</dd></div></dl>
     <p class="note">${esc(t('chartNote'))}</p>
     <div class="actions" style="margin-top:8px"><button class="btn" data-mapchart="${v.id}">${esc(t('seeMap'))}</button></div></div>`;
@@ -364,7 +369,7 @@ function chalAnswer(id) {
   const ORD = [...VERTEBRAE.map(v => v.id)];
   const ia = ORD.indexOf(id.replace(/^D_|^N_/, '').split('-')[0]), ib = ORD.indexOf(target.replace(/^D_|^N_/, '').split('-')[0]);
   const dir = ia < 0 || ib < 0 || ia === ib ? t('elsewhere') : ib > ia ? t('down') : t('up');
-  const ICK = '<svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>', IX = '<svg class="i" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+  const ICK = '<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>', IX = '<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>';
   banner(`${ok ? `<span class="ok">${ICK}${esc(t('correct'))}</span> <b>${esc(nameOf(target))}</b>` : `<span class="no">${IX}${esc(t('wrongIs')(nameOf(id), nameOf(target), dir))}</span>`} <span class="sc">${esc(t('score'))}: ${app.chal.score}/${app.chal.total}</span> <button class="primary" data-ch="next">${esc(t('next'))}</button> <button data-ch="stop">${esc(t('stop'))}</button>`);
 }
 function stopChal() { app.chal = null; $('#chalBtn').setAttribute('aria-pressed', 'false'); $('#chalBtn').textContent = t('challenge'); banner(''); scene.set({ sel: [], primary: null, target: null }); renderDetail(); }
@@ -419,7 +424,7 @@ function renderStepCard() {
     <div class="progress"><i style="width:${(app.step + 1) / n * 100}%"></i></div>
     ${dia ? `<div class="diabox">${dia}</div>` : ''}
     ${s.state.link === 'map' ? `<div class="actions"><button class="btn" data-openmap>${esc(t('openMap'))}</button></div>` : ''}`;
-  $('#stepDots').innerHTML = l.steps.map((_, i) => `<button class="${i === app.step ? 'on' : ''}" data-dot="${i}" aria-label="${i + 1}"></button>`).join('');
+  $('#stepDots').innerHTML = l.steps.map((_, i) => `<button class="${i === app.step ? 'on' : ''}" data-dot="${i}" aria-label="${esc(t('aStep'))} ${i + 1}"${i === app.step ? ' aria-current="step"' : ''}></button>`).join('');
   $('#prevStep').disabled = app.step === 0; $('#nextStep').disabled = app.step === n - 1;
 }
 $('#detail').addEventListener('click', e => { if (e.target.closest('[data-openmap]')) { app.map = { mode: 'anat', sel: null }; setView('map'); } });
@@ -494,12 +499,12 @@ function renderMapDetail() {
   if (lv === 'CN') {
     const os = ORGANS.filter(o => o.para && o.para.cn);
     el.innerHTML = `<h3>${esc(t('cnChip'))}</h3><p class="lead">${esc(app.lang === 'es' ? 'El nervio vago y otros pares craneales salen del tronco encefálico, no de la columna. Llevan la mayor parte del parasimpático de los órganos del tórax y del abdomen.' : 'The vagus and other cranial nerves leave the brainstem, not the spine. They carry most of the parasympathetic supply to the chest and abdominal organs.')}</p>
-      <h6>${esc(t('levelOrgans'))}</h6><ul>${os.map(o => `<li>${esc(tx(o.name))}</li>`).join('')}</ul>`;
+      <h4>${esc(t('levelOrgans'))}</h4><ul>${os.map(o => `<li>${esc(tx(o.name))}</li>`).join('')}</ul>`;
     return;
   }
   const N = NERVES[lv]; const os = ORGANS.filter(o => (o.symp || []).includes(lv) || (o.para && o.para.segs.includes(lv)) || (o.soma || []).includes(lv));
   el.innerHTML = `<span class="chip"><i style="background:${REGIONS[nerveRegion(lv)].color}"></i>${esc(tx(REGIONS[nerveRegion(lv)].name))}</span><h3>${esc(t('nerve'))} ${lv}</h3>
-    <h6>${esc(t('anatSays'))}</h6><ul>${os.length ? os.map(o => `<li><b>${esc(tx(o.name))}</b> · ${esc(t((o.symp || []).includes(lv) ? 'sympT' : (o.para && o.para.segs.includes(lv)) ? 'paraT' : 'somaT'))}</li>`).join('') : `<li>${esc(t('none'))}</li>`}</ul>
+    <h4>${esc(t('anatSays'))}</h4><ul>${os.length ? os.map(o => `<li><b>${esc(tx(o.name))}</b> · ${esc(t((o.symp || []).includes(lv) ? 'sympT' : (o.para && o.para.segs.includes(lv)) ? 'paraT' : 'somaT'))}</li>`).join('') : `<li>${esc(t('none'))}</li>`}</ul>
     <dl>${N.derm ? `<div><dt>${esc(t('derm'))}</dt><dd>${esc(tx(N.derm))}</dd></div>` : ''}${N.myo ? `<div><dt>${esc(t('myo'))}</dt><dd>${esc(tx(N.myo))}</dd></div>` : ''}</dl>
     <div class="actions"><button class="btn" data-atlas="N_${lv}">${esc(t('navAtlas'))}: ${esc(t('nerve'))} ${lv}</button></div>`;
 }
@@ -524,10 +529,10 @@ function renderQuiz() {
   $('#score').textContent = t('quizScore')(right, answered) + ` · ${answered}/${QUIZ.length}`;
   $('#qgrid').innerHTML = QUIZ.map((q, i) => {
     const a = app.quiz[i];
-    return `<div class="q"><h5>${i + 1}. ${esc(tx(q.q))}</h5>${q.o.map((o, j) => {
+    return `<div class="q"><h3>${i + 1}. ${esc(tx(q.q))}</h3>${q.o.map((o, j) => {
       const cls = a == null ? '' : j === q.a ? ' right' : j === a ? ' wrong' : '';
       return `<button class="opt${cls}" data-q="${i}" data-o="${j}" ${a != null ? 'disabled' : ''}>${esc(tx(o))}</button>`;
-    }).join('')}${a != null ? `<div class="verdict ${a === q.a ? 'ok' : 'no'}">${a === q.a ? '<svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>' + esc(t('right')) : '<svg class="i" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>' + esc(t('notThis'))}</div><div class="why">${esc(tx(q.why))}</div>` : ''}</div>`;
+    }).join('')}${a != null ? `<div class="verdict ${a === q.a ? 'ok' : 'no'}">${a === q.a ? '<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>' + esc(t('right')) : '<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>' + esc(t('notThis'))}</div><div class="why">${esc(tx(q.why))}</div>` : ''}</div>`;
   }).join('');
 }
 $('#qgrid').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; app.quiz[b.dataset.q] = +b.dataset.o; renderQuiz(); });
@@ -635,6 +640,9 @@ function applyLang() {
   document.documentElement.lang = app.lang;
   $$('[data-i18n]').forEach(el => { const v = t(el.dataset.i18n); if (typeof v === 'string') el.textContent = v; });
   $$('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  $$('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
+  const md = document.querySelector('meta[name="description"]'); if (md) md.content = t('metaDesc');
+  const cv = document.querySelector('#three canvas'); if (cv) cv.setAttribute('aria-label', t('aCanvas'));
   $$('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === app.lang));
   $('#presentBtn').title = t('present');
   document.title = app.lang === 'es' ? 'Spine Explorer · Atlas 3D de la columna vertebral' : 'Spine Explorer · 3D atlas of the spine';

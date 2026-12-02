@@ -1,55 +1,61 @@
 // Diagramas SVG: figura del cuerpo, mapa de inervación, dermatomas y esquemas de lecciones.
 import { ORGANS, SEGMENTS, CHART_LINKS, CHART_LEVELS } from './data-organs.js';
 import { REGIONS, nerveRegion } from './data-anatomy.js';
+import { BODY } from './body-data.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const mx = (x) => 960 - x; // espejo respecto de x = 480
 
-// ---------- figura del cuerpo (vista anterior), centro x = 480 ----------
-const TORSO = 'M462 140 L498 140 C520 150 560 152 588 166 C606 176 610 200 606 230 L596 400 C594 450 600 500 592 540 L368 540 C360 500 366 450 364 400 L354 230 C350 200 354 176 372 166 C400 152 440 150 462 140 Z';
-const ARM_L = 'M372 168 C348 178 340 205 338 240 L326 360 L314 440 C308 462 310 482 318 500 C324 508 334 506 338 496 C342 478 338 456 342 440 L356 360 L362 250 Z';
-const ARM_R = 'M588 168 C612 178 620 205 622 240 L634 360 L646 440 C652 462 650 482 642 500 C636 508 626 506 622 496 C618 478 622 456 618 440 L604 360 L598 250 Z';
-const LEG_L = 'M370 538 L477 538 L472 600 L462 700 L460 746 C462 760 456 770 440 772 L418 772 C410 770 410 760 416 752 L412 700 L396 600 Z';
-const LEG_R = 'M490 538 L590 538 L564 600 L548 700 L544 752 C550 760 550 770 542 772 L520 772 C504 770 498 760 500 746 L498 700 L488 600 Z';
-export const bodyFigure = (cls = 'body') => `
+// ---------- figura del cuerpo ----------
+// Contorno real (piel de BodyParts3D) en posición anatómica, más detalles de línea dibujados a mano.
+const DETAIL_F = [
+  'M462 70 Q468 66 474 70', 'M486 70 Q492 66 498 70', 'M480 75 L478 86 Q480 88 483 86', 'M473 96 Q480 99 487 96',
+  'M466 138 Q444 146 412 148', 'M494 138 Q516 146 548 148',
+  'M428 212 Q452 230 476 216', 'M532 212 Q508 230 484 216', 'M480 162 L480 230',
+  'M480 244 L480 306', 'M424 358 Q450 386 472 402', 'M536 358 Q510 386 488 402',
+  'M436 538 Q443 532 450 538', 'M524 538 Q517 532 510 538'
+];
+const DETAIL_B = [
+  'M466 132 Q446 142 414 150', 'M494 132 Q514 142 546 150',
+  'M452 172 L428 180 Q424 204 440 232 Q448 214 452 172 Z', 'M508 172 L532 180 Q536 204 520 232 Q512 214 508 172 Z',
+  'M480 352 L480 404', 'M442 408 Q460 416 478 405', 'M518 408 Q500 416 482 405',
+  'M434 546 Q443 551 452 546', 'M526 546 Q517 551 508 546'
+];
+export const bodyFigure = (cls = 'body', side = 'f') => `
   <g class="${cls}">
-    <ellipse cx="480" cy="66" rx="40" ry="48"/>
-    <path d="M462 106 L498 106 L498 144 L462 144 Z"/>
-    <path d="${ARM_L}"/><path d="${ARM_R}"/>
-    <path d="${LEG_L}"/><path d="${LEG_R}"/>
-    <path d="${TORSO}"/>
+    <path class="skin" d="${BODY['skin_' + side]}"/>
+    <g class="detail">${(side === 'f' ? DETAIL_F : DETAIL_B).map(d => `<path d="${d}"/>`).join('')}${side === 'f' ? '<circle cx="448" cy="218" r="1.6"/><circle cx="512" cy="218" r="1.6"/><ellipse cx="480" cy="316" rx="2" ry="3"/>' : '<path class="spine" d="M480 134 L480 350"/>'}</g>
   </g>`;
 
 // ---------- formas de órganos ----------
-const tube = (d, w = 12) => `<path class="tube-o" d="${d}" style="stroke-width:${w + 3}"/><path class="tube-i" d="${d}" style="stroke-width:${w}"/>`;
+const tube = (d, w = 7) => `<path class="tube-o" d="${d}" style="stroke-width:${w + 3}"/><path class="tube-i" d="${d}" style="stroke-width:${w}"/>`;
 const SHAPES = {
-  head: `<ellipse cx="464" cy="60" rx="9" ry="6"/><ellipse cx="496" cy="60" rx="9" ry="6"/><circle class="acc" cx="464" cy="60" r="3"/><circle class="acc" cx="496" cy="60" r="3"/><ellipse cx="452" cy="96" rx="7" ry="5"/><ellipse cx="508" cy="96" rx="7" ry="5"/>`,
-  neck: `<rect x="465" y="112" width="30" height="24" rx="4" class="soft"/>`,
-  thyroid: `<ellipse cx="472" cy="150" rx="9" ry="7"/><ellipse cx="488" cy="150" rx="9" ry="7"/><ellipse class="acc" cx="480" cy="150" rx="14" ry="5"/>`,
-  arm: `<path class="limb" d="${ARM_L}"/>`,
-  lungs: `<path d="M448 180 C412 176 392 214 390 250 C388 286 398 300 420 302 C440 302 452 292 456 270 L458 200 Z"/><path d="M512 180 C548 176 568 214 570 250 C572 286 562 300 540 302 C520 302 508 292 504 270 L502 200 Z"/><path class="acc" d="M424 230 C430 250 432 270 428 288 M536 230 C530 250 528 270 532 288"/>`,
-  heart: `<path d="M505 236 C520 226 540 240 534 262 C530 278 515 290 500 298 C486 286 474 272 476 256 C478 240 494 234 505 246 Z"/><circle class="acc" cx="505" cy="266" r="8"/>`,
-  diaphragm: `<path class="dia" d="M376 302 Q428 270 480 298 Q532 270 584 302"/>`,
-  liver: `<path d="M384 318 Q432 304 500 316 Q522 328 504 348 Q452 378 398 370 Q376 350 384 318 Z"/><path class="acc" d="M410 330 Q440 326 480 332"/>`,
-  gallbladder: `<ellipse cx="452" cy="378" rx="9" ry="13"/><ellipse class="acc" cx="452" cy="381" rx="5" ry="7"/>`,
-  stomach: `<path d="M516 322 Q562 314 570 346 Q574 382 536 390 Q506 392 498 374 Q520 368 528 352 Q530 336 516 322 Z"/><path class="acc" d="M536 340 Q552 348 550 368"/>`,
-  spleen: `<ellipse cx="584" cy="338" rx="11" ry="22" transform="rotate(18 584 338)"/><ellipse class="acc" cx="584" cy="338" rx="5" ry="12" transform="rotate(18 584 338)"/>`,
-  pancreas: `<ellipse cx="514" cy="394" rx="44" ry="8" transform="rotate(-8 514 394)"/><ellipse class="acc" cx="530" cy="392" rx="20" ry="3" transform="rotate(-8 514 394)"/>`,
-  adrenals: `<path d="M398 398 L410 386 L422 398 Z"/><path d="M542 398 L554 386 L566 398 Z"/>`,
-  kidneys: `<path d="M398 404 C386 410 386 436 400 444 C410 448 418 440 412 428 C410 420 418 414 412 406 C408 402 402 402 398 404 Z"/><path d="M566 404 C578 410 578 436 564 444 C554 448 546 440 552 428 C554 420 546 414 552 406 C556 402 562 402 566 404 Z"/>`,
-  ureters: tube('M408 446 C420 470 450 488 470 500 M556 446 C544 470 512 488 490 500', 4),
-  smallint: tube('M452 436 q14 -12 28 0 t28 0 t28 0 M450 456 q14 12 28 0 t28 0 t28 0 M452 476 q14 -12 28 0 t28 0 t28 0', 7),
-  appendix: tube('M428 502 Q426 514 436 520', 5),
-  colonProx: tube('M430 500 L424 432 Q424 412 446 410 L514 410', 11),
-  colonDist: tube('M514 410 L540 410 Q558 412 558 432 L558 478 Q558 500 530 504 Q506 508 494 524', 11),
-  bladder: `<ellipse cx="480" cy="506" rx="22" ry="15"/><ellipse class="acc" cx="480" cy="510" rx="14" ry="8"/>`,
-  rectum: `<rect x="471" y="524" width="18" height="24" rx="8"/>`,
-  genitals: `<path d="M466 556 Q480 548 494 556 L488 578 Q480 584 472 578 Z"/>`,
-  pelvis: `<path class="dia" d="M386 516 Q398 562 448 574 L512 574 Q562 562 574 516"/>`,
-  leg: `<path class="limb" d="${LEG_L}"/>`,
-  sciatic: `<path class="nervel" d="M520 548 C526 600 528 650 526 700 C526 730 524 750 522 766"/>`
+  arm: `<path class="zone" d="${BODY.arm}"/>`,
+  leg: `<path class="zone" d="${BODY.leg}"/>`,
+  neck: `<rect class="zone" x="464" y="104" width="32" height="32" rx="8"/>`,
+  head: `<ellipse class="zone" cx="480" cy="62" rx="30" ry="42"/><circle cx="468" cy="70" r="3.4"/><circle cx="492" cy="70" r="3.4"/>`,
+  thyroid: `<ellipse cx="474.5" cy="129" rx="5" ry="4"/><ellipse cx="485.5" cy="129" rx="5" ry="4"/>`,
+  pelvis: `<path class="bonep" d="${BODY.pelvis}"/>`,
+  sciatic: `<path class="nervel" d="${BODY.sciatic}"/>`,
+  lungs: `<path d="${BODY.lungR}"/><path d="${BODY.lungL}"/><path class="ln" d="${BODY.trachea}"/>`,
+  heart: `<path d="${BODY.heart}"/>`,
+  diaphragm: `<path class="dia" d="${BODY.diaphragm}"/>`,
+  smallint: `<path d="${BODY.smallint}"/>`,
+  colonProx: tube('M450 356 C440 340 436 316 440 300 C444 288 460 290 480 296 C490 299 498 298 506 294'),
+  colonDist: tube('M506 294 C520 288 530 296 528 314 C526 332 528 346 520 354 C510 362 494 358 484 366'),
+  appendix: `<path d="${BODY.appendix}"/>`,
+  liver: `<path d="${BODY.liver}"/>`,
+  stomach: `<path d="${BODY.stomach}"/>`,
+  spleen: `<path d="${BODY.spleen}"/>`,
+  gallbladder: `<path d="${BODY.gallbladder}"/>`,
+  pancreas: `<path d="${BODY.pancduct}"/>`,
+  kidneys: `<path d="${BODY.kidneys}"/>`,
+  adrenals: `<path d="${BODY.adrenals}"/>`,
+  ureters: `<path d="${BODY.ureters}"/>`,
+  bladder: `<path d="${BODY.bladder}"/>`,
+  rectum: `<path d="${BODY.rectum}"/>`,
+  genitals: `<path d="${BODY.prostate}"/>`
 };
-const DRAW_ORDER = ['arm', 'leg', 'sciatic', 'neck', 'head', 'thyroid', 'lungs', 'heart', 'diaphragm', 'liver', 'gallbladder', 'stomach', 'spleen', 'kidneys', 'adrenals', 'pancreas', 'colonProx', 'colonDist', 'smallint', 'appendix', 'ureters', 'bladder', 'rectum', 'genitals', 'pelvis'];
+const DRAW_ORDER = ['arm', 'leg', 'neck', 'head', 'pelvis', 'sciatic', 'lungs', 'heart', 'diaphragm', 'smallint', 'colonProx', 'colonDist', 'appendix', 'liver', 'stomach', 'spleen', 'kidneys', 'adrenals', 'pancreas', 'gallbladder', 'ureters', 'bladder', 'rectum', 'genitals', 'thyroid'];
 
 // ---------- mapa de inervación ----------
 // mode: 'anat' | 'chart'; sel: {type:'organ'|'level', id}
@@ -114,7 +120,7 @@ export function organMap({ lang, mode, sel, t }) {
     const o = O[id]; const right = o.x >= 480; const tx = right ? 690 : 270;
     return `<g class="otag"><path d="M${o.x} ${o.y} L${right ? tx - 6 : tx + 6} ${o.y}"/><text x="${tx}" y="${o.y + 4}" text-anchor="${right ? 'start' : 'end'}">${esc(o.name[lang])}</text></g>`;
   }).join('') : '';
-  return `<svg viewBox="0 0 860 780" class="omap" role="img" aria-label="${esc(t('mapAria'))}">
+  return `<svg viewBox="0 0 860 780" class="omap" role="group" aria-label="${esc(t('mapAria'))}">
     <g class="links">${linkSvg.join('')}</g>
     ${bodyFigure()}
     ${organs}
@@ -123,22 +129,31 @@ export function organMap({ lang, mode, sel, t }) {
 }
 
 // ---------- dermatomas: puntos sensitivos clave (ISNCSCI) ----------
-const KEY_F = { C3: [452, 158], C4: [384, 170], C5: [339, 296], T1: [358, 300], C6: [314, 482], C7: [326, 506], C8: [338, 496], T2: [366, 228], T3: [440, 226], T4: [440, 250], T5: [440, 272], T6: [440, 294], T7: [440, 316], T8: [440, 338], T9: [440, 360], T10: [480, 402], T11: [440, 436], T12: [428, 520], L1: [430, 552], L2: [426, 612], L3: [466, 662], L4: [464, 748], L5: [440, 764] };
-const KEY_B = { C2: [480, 40], S1: [414, 766], S2: [436, 664], S3: [452, 552], S4: [480, 544], S5: [480, 544], Co1: [480, 528] };
+const KEY_F = { C3: [455, 142], C4: [392, 152], C5: [362, 276], T1: [394, 280], C6: [334, 428], C7: [356, 456], C8: [379, 446], T2: [408, 252], T3: [447, 204], T4: [448, 218], T5: [447, 230], T6: [447, 242], T7: [447, 254], T8: [447, 266], T9: [447, 282], T10: [480, 316], T11: [447, 336], T12: [444, 368], L1: [442, 384], L2: [440, 450], L3: [465, 550], L4: [461, 727], L5: [440, 752] };
+const KEY_B = { C2: [486, 70], S1: [422, 757], S2: [442, 549], S3: [456, 406], S4: [480, 398], S5: [480, 398], Co1: [480, 384] };
+const LDIR = { C3: 'r', C4: 'l', C5: 'l', C6: 't', C7: 'b', C8: 'r', T1: 't', T2: 'l', T10: 'r', T12: 'l', L1: 'l', L2: 'l', L3: 'r', L4: 'r', L5: 'l', C2: 'r', S1: 'l', S2: 'l', S3: 'l', S4: 'r', Co1: 't' };
+const OVERVIEW = ['C2', 'C4', 'C6', 'T4', 'T10', 'L1', 'L3', 'L5', 'S1', 'S2', 'S4'];
 export function dermFigure({ lang, hl = [], t, single }) {
-  const H = new Set(hl);
-  const dot = (id, [x, y], view) => {
-    const on = H.has(id); const col = REGIONS[nerveRegion(id)].color;
- const lbl = on ? `<text class="dk" x="${x + (x < 480 ? -22 : 22)}" y="${y + 5}" text-anchor="${x < 480 ? 'end' : 'start'}">${id}</text>` : '';
-    return `<g class="kp${on ? ' on' : ''}" data-nerve="${id}" style="--rc:${col}">${on && single ? `<circle class="ring" cx="${x}" cy="${y}" r="14"/>` : ''}<circle cx="${x}" cy="${y}" r="${on ? 14 : 7}" style="fill:${on ? col : 'var(--border-strong)'}"/>${lbl}</g>`;
+  const H = new Set(hl); const many = hl.length > 8;
+  const dot = (id, [x, y]) => {
+    if (id === 'S5') return '';
+    const on = H.has(id) || (id === 'S4' && H.has('S5')); const col = REGIONS[nerveRegion(id)].color;
+    const name = id === 'S4' ? 'S4–5' : id;
+    let lbl = '';
+    if (on && (!many || OVERVIEW.includes(id))) {
+      const d = LDIR[id] || (x < 480 ? 'l' : 'r');
+      const [dx, dy, anc] = { l: [-24, 10, 'end'], r: [24, 10, 'start'], b: [0, 46, 'middle'], t: [0, -24, 'middle'] }[d];
+      lbl = `<text class="dk" x="${x + dx}" y="${y + dy}" text-anchor="${anc}">${name}</text>`;
+    }
+    return `<g class="kp${on ? ' on' : ''}" data-nerve="${id}" style="--rc:${col}">${on && single ? `<circle class="ring" cx="${x}" cy="${y}" r="14"/>` : ''}<circle cx="${x}" cy="${y}" r="${on ? (many ? 11 : 14) : 7}" style="fill:${on ? col : 'var(--border-strong)'}"/>${lbl}</g>`;
   };
-  const front = Object.entries(KEY_F).map(([k, p]) => dot(k, p, 'f')).join('');
-  const back = Object.entries(KEY_B).map(([k, p]) => dot(k, p, 'b')).join('');
+  const front = Object.entries(KEY_F).map(([k, p]) => dot(k, p)).join('');
+  const back = Object.entries(KEY_B).map(([k, p]) => dot(k, p)).join('');
   return `<svg viewBox="0 0 440 420" class="derm" role="img" aria-label="${esc(t('dermAria'))}">
-    <g transform="translate(-130 12) scale(0.5)">${bodyFigure('body thin')}${front}</g>
-    <g transform="translate(90 12) scale(0.5)">${bodyFigure('body thin')}<path class="spineline" d="M480 110 L480 540"/>${back}</g>
-    <text class="cap" x="110" y="412" text-anchor="middle">${esc(t('front'))}</text>
-    <text class="cap" x="330" y="412" text-anchor="middle">${esc(t('back'))}</text>
+    <g transform="translate(-130 8) scale(0.5)">${bodyFigure('body thin', 'f')}${front}</g>
+    <g transform="translate(90 8) scale(0.5)">${bodyFigure('body thin', 'b')}${back}</g>
+    <text class="cap" x="110" y="414" text-anchor="middle">${esc(t('front'))}</text>
+    <text class="cap" x="330" y="414" text-anchor="middle">${esc(t('back'))}</text>
   </svg>`;
 }
 

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Página no encontrada · Spine Explorer</title>
+<meta name="robots" content="noindex">
+<meta name="author" content="Mapa Bianchi">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/styles.css">
+<style>
+  .nf{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+  .nf h1{margin:0;font-family:var(--font-display);font-weight:600;font-size:48px;line-height:52px;color:var(--ink)}
+  .nf p{margin:0;font-size:18px;line-height:28px;color:var(--ink-muted);max-width:32ch}
+  .nf .pills{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:8px}
+  .nf .pills i{display:block;height:12px;border-radius:999px;background:var(--surface-3)}
+  .nf .pills i.miss{background:none;border:2px dashed var(--primary)}
+  .nf footer{border:0;justify-content:center}
+</style>
+</head>
+<body>
+<main class="nf">
+  <div class="pills" aria-hidden="true"><i style="width:48px"></i><i style="width:56px"></i><i class="miss" style="width:64px"></i><i style="width:72px"></i><i style="width:80px"></i></div>
+  <h1 data-es="Falta esta vértebra" data-en="This vertebra is missing">Falta esta vértebra</h1>
+  <p data-es="La página que buscás no existe o cambió de lugar." data-en="The page you are looking for does not exist or has moved.">La página que buscás no existe o cambió de lugar.</p>
+  <a class="btn primary" href="/" data-es="Volver al inicio" data-en="Back to home">Volver al inicio</a>
+  <footer><span><span data-es="Diseñado por" data-en="Designed by">Diseñado por</span> <a href="https://mapabianchi.online">Mapa Bianchi</a></span></footer>
+</main>
+<script>
+  (function () {
+    var l = 'en';
+    try { l = (localStorage.getItem('se-lang') || (navigator.languages || [navigator.language])[0] || 'en').slice(0, 2).toLowerCase(); } catch (e) {}
+    if (l !== 'es') l = 'en';
+    document.documentElement.lang = l;
+    try { if (localStorage.getItem('se-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+    document.querySelectorAll('[data-' + l + ']').forEach(function (el) { el.textContent = el.getAttribute('data-' + l); });
+    document.title = l === 'es' ? 'Página no encontrada · Spine Explorer' : 'Page not found · Spine Explorer';
+  })();
+</script>
+</body>
+</html>

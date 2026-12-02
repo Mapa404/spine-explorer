@@ -25,6 +25,7 @@ Para verlo en local: `python3 -m http.server` en la carpeta y abrir `http://loca
 ## Créditos
 
 - Modelo 3D: [BodyParts3D](https://lifesciencedb.jp/bp3d/), © The Database Center for Life Science, licencia [CC BY-SA 2.1 Japan](https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en). El archivo `assets/spine.glb` es una obra derivada (mallas simplificadas y reorientadas) y se comparte con la misma licencia.
+- La figura del cuerpo del mapa de inervación y de los dermatomas sale de la malla de piel de BodyParts3D, y los órganos de sus mallas proyectadas de frente (`tools/organs2d.py`). El colon y la tiroides están dibujados a mano en su posición anatómica.
 - Puntos sensitivos clave: estándar ISNCSCI (ASIA).
 - Three.js © mrdoob y colaboradores, licencia MIT.
 
