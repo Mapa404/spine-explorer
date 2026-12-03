@@ -8,6 +8,7 @@ Pensado para pacientes, estudiantes y quiroprácticos: sirve para mostrar en con
 
 - **Atlas 3D**: las 24 vértebras móviles, sacro, cóccix, 23 discos, médula espinal y los 31 pares de nervios espinales. Ficha de cada estructura, vista aislada con las partes de la vértebra, separación de vértebras, colores por región y modo desafío.
 - **Mapa de inervación**: qué segmentos inervan cada órgano según la anatomía (simpático, parasimpático y somático) y, por separado, cómo lo asocia la tabla quiropráctica tradicional.
+- **Mapa de dermatomas**: frente y espalda pintados, con el trigémino en la cara; cada zona muestra su punto clave, miotoma y reflejo.
 - **Lecciones guiadas** (10): regiones y curvas, anatomía de una vértebra, disco y hernia, médula y cola de caballo, raíces nerviosas, dermatomas y miotomas, reflejos, la columna y los órganos, postura, el ajuste quiropráctico.
 - **Repaso**: 14 preguntas con explicación.
 - **Modo consulta**: el modelo ocupa toda la pantalla con un texto simple, para mostrárselo a un paciente.
@@ -26,6 +27,7 @@ Para verlo en local: `python3 -m http.server` en la carpeta y abrir `http://loca
 
 - Modelo 3D: [BodyParts3D](https://lifesciencedb.jp/bp3d/), © The Database Center for Life Science, licencia [CC BY-SA 2.1 Japan](https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en). El archivo `assets/spine.glb` es una obra derivada (mallas simplificadas y reorientadas) y se comparte con la misma licencia.
 - La figura del cuerpo del mapa de inervación y de los dermatomas sale de la malla de piel de BodyParts3D, y los órganos de sus mallas proyectadas de frente (`tools/organs2d.py`). El colon y la tiroides están dibujados a mano en su posición anatómica.
+- El mapa de dermatomas se genera asignando cada zona de esa misma piel a su nervio según los mapas clínicos de referencia (`tools/dermatomes2d.py`). Los límites son aproximados.
 - Puntos sensitivos clave: estándar ISNCSCI (ASIA).
 - Three.js © mrdoob y colaboradores, licencia MIT.
 
