@@ -2,7 +2,7 @@ import { SpineScene } from './scene.js';
 import { REGIONS, VERTEBRAE, NERVES, NERVE_ORDER, DISCS, nerveRegion } from './data-anatomy.js';
 import { ORGANS, CHART_LINKS } from './data-organs.js';
 import { LESSONS, LESSON_GROUPS, QUIZ } from './data-lessons.js';
-import { organMap, dermFigure, lessonDiagram } from './diagrams.js';
+import { organMap, dermFigure, dermMap, DERM_ORDER, dermName, dermColor, lessonDiagram } from './diagrams.js';
 
 // ---------- textos de interfaz ----------
 const UI = {
@@ -34,6 +34,8 @@ const UI = {
     pins: { body: 'Cuerpo', canal: 'Agujero vertebral', pedicle: 'Pedículo', lamina: 'Lámina', spinous: 'Apófisis espinosa', transverse: 'Apófisis transversa', facetSup: 'Carilla articular' },
     find: 'Encontrá', correct: 'Correcto, es', wrongIs: (a, b, dir) => `Esa es ${a}. ${b} está ${dir}.`, up: 'más arriba', down: 'más abajo', elsewhere: 'en otro lugar', next: 'Siguiente', stop: 'Terminar', score: 'Aciertos', right: 'Correcto', notThis: 'No es esa',
     stepOf: (a, b) => `Paso ${a} de ${b}`, openMap: 'Abrir el mapa de inervación',
+    mapIntroDerm: 'La franja de piel que siente cada nervio raquídeo. Sirve para entender por qué un problema en la columna se siente lejos: en el brazo, la pierna o el pecho. Tocá una zona.',
+    mDerm: 'Dermatomas', dermList: 'Dermatomas', dermMapAria: 'Mapa de dermatomas de frente y de espalda', dermNote: 'Los límites son aproximados: cambian de una persona a otra y las zonas vecinas se superponen. Por eso una sola raíz lesionada rara vez deja la piel totalmente dormida.', dermTitle: 'Dermatoma', trig: 'Nervio trigémino', trigNote: 'La cara no depende de la columna: la siente el nervio trigémino (V par craneal), que sale del tronco encefálico.', pickDerm: 'Tocá una zona del cuerpo o elegí un nervio de la lista para ver qué piel siente, qué músculos mueve y su reflejo.', seeDerm: 'Ver dermatoma',
     mapIntroAnat: 'Qué segmentos de la médula inervan cada órgano según la anatomía. Tocá un nivel o un órgano.',
     mapIntroChart: 'Cómo asocia la tabla quiropráctica tradicional cada vértebra con zonas del cuerpo. Tocá un nivel o una zona.',
     legSymp: 'Simpático (T1–L2)', legPara: 'Parasimpático (vago o S2–S4)', legSoma: 'Somático (músculos y piel)', legChart: 'Asociación de la tabla',
@@ -73,6 +75,8 @@ const UI = {
     pins: { body: 'Body', canal: 'Vertebral foramen', pedicle: 'Pedicle', lamina: 'Lamina', spinous: 'Spinous process', transverse: 'Transverse process', facetSup: 'Facet joint' },
     find: 'Find', correct: 'Correct, it is', wrongIs: (a, b, dir) => `That is ${a}. ${b} is ${dir}.`, up: 'higher up', down: 'further down', elsewhere: 'somewhere else', next: 'Next', stop: 'Stop', score: 'Correct', right: 'Correct', notThis: 'Not that one',
     stepOf: (a, b) => `Step ${a} of ${b}`, openMap: 'Open the innervation map',
+    mapIntroDerm: 'The strip of skin each spinal nerve senses. It explains why a spine problem can be felt far away: in the arm, the leg or the chest. Tap an area.',
+    mDerm: 'Dermatomes', dermList: 'Dermatomes', dermMapAria: 'Dermatome map, front and back', dermNote: 'Borders are approximate: they vary between people and neighbouring areas overlap. That is why a single injured root rarely leaves the skin completely numb.', dermTitle: 'Dermatome', trig: 'Trigeminal nerve', trigNote: 'The face does not depend on the spine: it is sensed by the trigeminal nerve (cranial nerve V), which leaves the brainstem.', pickDerm: 'Tap a body area or pick a nerve from the list to see which skin it senses, which muscles it moves and its reflex.', seeDerm: 'See dermatome',
     mapIntroAnat: 'Which spinal cord segments supply each organ, according to anatomy. Tap a level or an organ.',
     mapIntroChart: 'How the traditional chiropractic chart links each vertebra to parts of the body. Tap a level or an area.',
     legSymp: 'Sympathetic (T1–L2)', legPara: 'Parasympathetic (vagus or S2–S4)', legSoma: 'Somatic (muscles and skin)', legChart: 'Chart association',
@@ -299,7 +303,7 @@ function renderDetail() {
     h = `${chip}<h3>${esc(nameOf(id))}</h3>
       <dl><div><dt>${esc(t('exits'))}</dt><dd>${esc(exitText(n))}</dd></div>${row('derm', N.derm)}${row('keyPoint', N.key)}${row('myo', N.myo)}${row('reflex', N.reflex)}${row('auto', N.auto)}</dl>
       ${N.key ? `<div class="diabox">${dermFigure({ lang: app.lang, hl: [n], t, single: true })}</div>` : ''}
-      <div class="actions"><button class="btn" data-mapseg="${n}">${esc(t('seeMap'))}</button></div>
+      <div class="actions"><button class="btn" data-mapseg="${n}">${esc(t('seeMap'))}</button>${DERM_ORDER.includes(n) || n === 'S5' ? `<button class="btn" data-mapderm="${n === 'S5' ? 'S4' : n}">${esc(t('seeDerm'))}</button>` : ''}</div>
       ${lessons ? `<div class="actions stack">${lessons}</div>` : ''}`;
   } else if (id === 'cord') {
     h = `<span class="chip"><i style="background:var(--region-medula)"></i>${esc(t('cord'))}</span><h3>${esc(t('cordTitle'))}</h3><p class="lead">${esc(t('cordPlain'))}</p>
@@ -320,6 +324,7 @@ $('#detail').addEventListener('click', e => {
   if (b.dataset.go) { ensureVisible(b.dataset.go); select(b.dataset.go, { focus: true }); }
   if (b.dataset.lesson) openLesson(b.dataset.lesson, 0);
   if (b.dataset.mapseg) { app.map = { mode: 'anat', sel: { type: 'level', id: b.dataset.mapseg } }; setView('map'); }
+  if (b.dataset.mapderm) { app.map = { mode: 'derm', sel: { type: 'level', id: b.dataset.mapderm } }; setView('map'); }
   if (b.dataset.mapchart) { app.map = { mode: 'chart', sel: { type: 'level', id: b.dataset.mapchart } }; setView('map'); }
   if (b.dataset.act === 'isolate') { app.iso = app.sel; app.parts = false; scene.set({ iso: app.iso, parts: false, explode: 0 }); $('#tExplode').value = 0; scene.view(app.sel.startsWith('D_') ? 'top' : 'oblique', app.iso); renderDetail(); }
   if (b.dataset.act === 'unisolate') { app.iso = null; app.parts = false; scene.set({ iso: null, parts: false }); scene.view('oblique', app.sel); renderDetail(); }
@@ -449,7 +454,15 @@ function setPlayBtn() {
 function renderMap() {
   const m = app.map;
   $$('#mapModes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mm === m.mode));
-  $('#mapIntro').textContent = m.mode === 'anat' ? t('mapIntroAnat') : t('mapIntroChart');
+  $('#mapIntro').textContent = t({ anat: 'mapIntroAnat', chart: 'mapIntroChart', derm: 'mapIntroDerm' }[m.mode]);
+  $('#olistTitle').textContent = t(m.mode === 'derm' ? 'dermList' : 'organsList');
+  if (m.mode === 'derm') {
+    $('#mapLegend').innerHTML = ['cervical', 'thoracic', 'lumbar', 'sacral'].map(r => `<span><i class="swd" style="background:${REGIONS[r].color}"></i>${esc(tx(REGIONS[r].name))}</span>`).join('') + `<span><i class="swd" style="background:var(--region-nervio)"></i>${esc(t('trig'))}</span>`;
+    const cur = m.sel && m.sel.id;
+    $('#olist').innerHTML = DERM_ORDER.map(id => `<li><button data-level="${id}" class="${cur === id ? 'sel' : ''}" aria-pressed="${cur === id}"><i class="swd" style="background:${dermColor(id)}"></i>${esc(dermName(id))}<small>${esc(id[0] === 'V' ? t('trig') : tx(NERVES[id].derm))}</small></button></li>`).join('');
+    $('#mapStage').innerHTML = dermMap({ sel: cur, t });
+    renderMapDetail(); return;
+  }
   const sw = (cls, col = 'var(--ink)') => `<svg viewBox="0 0 34 8"><path class="lk on ${cls}" d="M1 4 H33" style="--lc:${col};opacity:1"/></svg>`;
   $('#mapLegend').innerHTML = m.mode === 'anat'
     ? `<span>${sw('symp')}${esc(t('legSymp'))}</span><span>${sw('para')}${esc(t('legPara'))}</span><span>${sw('soma')}${esc(t('legSoma'))}</span>`
@@ -469,6 +482,7 @@ function segRange(o) {
 }
 function renderMapDetail() {
   const m = app.map, el = $('#mapDetail');
+  if (m.mode === 'derm') { el.innerHTML = dermDetail(m.sel && m.sel.id); return; }
   if (!m.sel) { el.innerHTML = `<p class="empty">${esc(t('pickMap'))}</p>${m.mode === 'chart' ? `<div class="chartbox"><p class="note" style="margin:0!important">${esc(t('chartNote'))}</p></div>` : ''}`; return; }
   const segChips = (arr) => `<div class="segs">${arr.map(s => `<b>${esc(s)}</b>`).join('')}</div>`;
   if (m.sel.type === 'organ') {
@@ -509,6 +523,26 @@ function renderMapDetail() {
     <h4>${esc(t('anatSays'))}</h4><ul>${os.length ? os.map(o => `<li><b>${esc(tx(o.name))}</b> · ${esc(t((o.symp || []).includes(lv) ? 'sympT' : (o.para && o.para.segs.includes(lv)) ? 'paraT' : 'somaT'))}</li>`).join('') : `<li>${esc(t('none'))}</li>`}</ul>
     <dl>${N.derm ? `<div><dt>${esc(t('derm'))}</dt><dd>${esc(tx(N.derm))}</dd></div>` : ''}${N.myo ? `<div><dt>${esc(t('myo'))}</dt><dd>${esc(tx(N.myo))}</dd></div>` : ''}</dl>
     <div class="actions"><button class="btn" data-atlas="N_${lv}">${esc(t('navAtlas'))}: ${esc(t('nerve'))} ${lv}</button></div>`;
+}
+const TRIG = {
+  V1: [L2('Oftálmico (V1)', 'Ophthalmic (V1)'), L2('Frente, párpado superior, cuero cabelludo de adelante y dorso de la nariz', 'Forehead, upper eyelid, front of the scalp and bridge of the nose')],
+  V2: [L2('Maxilar (V2)', 'Maxillary (V2)'), L2('Mejilla, párpado inferior, labio superior y costado de la nariz', 'Cheek, lower eyelid, upper lip and side of the nose')],
+  V3: [L2('Mandibular (V3)', 'Mandibular (V3)'), L2('Mentón, labio inferior, mandíbula y parte de la sien (no el ángulo de la mandíbula, que es C2–C3)', 'Chin, lower lip, jaw and part of the temple (not the angle of the jaw, which is C2–C3)')]
+};
+function L2(es, en) { return { es, en }; }
+function dermDetail(id) {
+  const note = `<div class="chartbox"><p class="note" style="margin:0!important">${esc(t('dermNote'))}</p></div>`;
+  if (!id) return `<p class="empty">${esc(t('pickDerm'))}</p>${note}`;
+  if (id[0] === 'V') {
+    const [nm, area] = TRIG[id];
+    return `<span class="chip"><i style="background:var(--region-nervio)"></i>${esc(t('trig'))}</span><h3>${esc(tx(nm))}</h3>
+      <dl><div><dt>${esc(t('derm'))}</dt><dd>${esc(tx(area))}</dd></div></dl><p class="lead">${esc(t('trigNote'))}</p>`;
+  }
+  const N = NERVES[id], r = nerveRegion(id);
+  return `<span class="chip"><i style="background:${REGIONS[r].color}"></i>${esc(tx(REGIONS[r].name))}</span><h3>${esc(t('dermTitle'))} ${esc(dermName(id))}</h3>
+    <dl>${N.derm ? `<div><dt>${esc(t('derm'))}</dt><dd>${esc(tx(N.derm))}</dd></div>` : ''}${N.key ? `<div><dt>${esc(t('keyPoint'))}</dt><dd>${esc(tx(N.key))}</dd></div>` : ''}${N.myo ? `<div><dt>${esc(t('myo'))}</dt><dd>${esc(tx(N.myo))}</dd></div>` : ''}${N.reflex ? `<div><dt>${esc(t('reflex'))}</dt><dd>${esc(tx(N.reflex))}</dd></div>` : ''}</dl>
+    <div class="diabox">${dermFigure({ lang: app.lang, hl: id === 'S4' ? ['S4', 'S5'] : [id], t, single: true })}</div>${note}
+    <div class="actions"><button class="btn" data-atlas="N_${id}">${esc(t('navAtlas'))}: ${esc(t('nerve'))} ${esc(id)}</button></div>`;
 }
 $('#mapModes').addEventListener('click', e => { const b = e.target.closest('[data-mm]'); if (!b) return; app.map = { mode: b.dataset.mm, sel: null }; renderMap(); updateHash(); });
 function mapPick(e) {
@@ -577,7 +611,7 @@ function route() {
   const [v, a, b] = location.hash.slice(1).split('/');
   hashLock = true;
   if (v === 'lessons') { setView('lessons', true); openLesson(a || LESSONS[0].id, b ? +b - 1 : 0); }
-  else if (v === 'map') { app.map.mode = a === 'chart' ? 'chart' : 'anat'; setView('map'); }
+  else if (v === 'map') { app.map.mode = ['chart', 'derm'].includes(a) ? a : 'anat'; setView('map'); }
   else if (v === 'quiz') setView('quiz');
   else { setView('atlas'); if (a && scene.objects.has(a)) { ensureVisible(a); select(a, { focus: true }); } }
   hashLock = false; updateHash();

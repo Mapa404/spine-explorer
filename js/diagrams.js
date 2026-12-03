@@ -2,6 +2,7 @@
 import { ORGANS, SEGMENTS, CHART_LINKS, CHART_LEVELS } from './data-organs.js';
 import { REGIONS, nerveRegion } from './data-anatomy.js';
 import { BODY } from './body-data.js';
+import { DERM, DERM_LBL } from './derm-data.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
@@ -128,7 +129,40 @@ export function organMap({ lang, mode, sel, t }) {
   </svg>`;
 }
 
-// ---------- dermatomas: puntos sensitivos clave (ISNCSCI) ----------
+// ---------- dermatomas: mapa pintado + puntos sensitivos clave (ISNCSCI) ----------
+export const DERM_ORDER = ['V1', 'V2', 'V3', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12', 'L1', 'L2', 'L3', 'L4', 'L5', 'S1', 'S2', 'S3', 'S4'];
+export const dermName = (id) => id === 'S4' ? 'S4–5' : id;
+export const dermColor = (id) => id[0] === 'V' ? 'var(--region-nervio)' : REGIONS[nerveRegion(id)].color;
+// tono alterno dentro de cada región para que se distingan las franjas vecinas
+const dermMix = (id) => (DERM_ORDER.indexOf(id) % 2 ? 42 : 78);
+// pinta las zonas de una cara (f/b); hl: Set de ids resaltados (vacío = todas a color)
+function dermPaint(side, { hl, interactive, seen }) {
+  const any = hl && hl.size;
+  return DERM_ORDER.filter(id => DERM[side][id]).map(id => {
+    const on = any && (hl.has(id) || (id === 'S4' && hl.has('S5')));
+    const cls = `dz${on ? ' on' : ''}${any && !on ? ' off' : ''}`;
+    const st = `--rc:${dermColor(id)};--mx:${dermMix(id)}%`;
+    if (!interactive) return `<path class="${cls}" style="${st}" d="${DERM[side][id]}"/>`;
+    const first = !seen.has(id); seen.add(id);
+    const a11y = first ? `tabindex="0" role="button" aria-pressed="${!!on}" aria-label="${esc(dermName(id))}"` : 'aria-hidden="true"';
+    return `<path class="${cls}" data-level="${id}" ${a11y} style="${st}" d="${DERM[side][id]}"><title>${esc(dermName(id))}</title></path>`;
+  }).join('');
+}
+function dermLabels(side, hl, all) {
+  return DERM_ORDER.filter(id => DERM_LBL[side][id] && (all ? DERM_LBL[side][id][2] >= 8 : (hl.has(id) || (id === 'S4' && hl.has('S5'))))).map(id => {
+    const [x, y] = DERM_LBL[side][id];
+    return `<text class="dl" x="${x}" y="${y + 6}" text-anchor="middle">${esc(dermName(id))}</text>`;
+  }).join('');
+}
+export function dermMap({ sel, t }) {
+  const hl = new Set(sel ? [sel] : []); const seen = new Set();
+  const fig = (side, tx) => `<g transform="translate(${tx} 4) scale(0.96)">${bodyFigure('body', side)}${dermPaint(side, { hl, interactive: true, seen })}${bodyFigure('body over', side)}${dermLabels(side, hl, !sel)}</g>`;
+  return `<svg viewBox="0 0 860 780" class="omap dmap" role="group" aria-label="${esc(t('dermMapAria'))}">
+    ${fig('f', -112)}${fig('b', 232)}
+    <text class="cap" x="349" y="772" text-anchor="middle">${esc(t('front'))}</text>
+    <text class="cap" x="693" y="772" text-anchor="middle">${esc(t('back'))}</text>
+  </svg>`;
+}
 const KEY_F = { C3: [455, 142], C4: [392, 152], C5: [362, 276], T1: [394, 280], C6: [334, 428], C7: [356, 456], C8: [379, 446], T2: [408, 252], T3: [447, 204], T4: [448, 218], T5: [447, 230], T6: [447, 242], T7: [447, 254], T8: [447, 266], T9: [447, 282], T10: [480, 316], T11: [447, 336], T12: [444, 368], L1: [442, 384], L2: [440, 450], L3: [465, 550], L4: [461, 727], L5: [440, 752] };
 const KEY_B = { C2: [486, 70], S1: [422, 757], S2: [442, 549], S3: [456, 406], S4: [480, 398], S5: [480, 398], Co1: [480, 384] };
 const LDIR = { C3: 'r', C4: 'l', C5: 'l', C6: 't', C7: 'b', C8: 'r', T1: 't', T2: 'l', T10: 'r', T12: 'l', L1: 'l', L2: 'l', L3: 'r', L4: 'r', L5: 'l', C2: 'r', S1: 'l', S2: 'l', S3: 'l', S4: 'r', Co1: 't' };
@@ -138,20 +172,21 @@ export function dermFigure({ lang, hl = [], t, single }) {
   const dot = (id, [x, y]) => {
     if (id === 'S5') return '';
     const on = H.has(id) || (id === 'S4' && H.has('S5')); const col = REGIONS[nerveRegion(id)].color;
-    const name = id === 'S4' ? 'S4–5' : id;
+    if (!on) return '';
+    const name = dermName(id);
     let lbl = '';
-    if (on && (!many || OVERVIEW.includes(id))) {
+    if (!many || OVERVIEW.includes(id)) {
       const d = LDIR[id] || (x < 480 ? 'l' : 'r');
       const [dx, dy, anc] = { l: [-24, 10, 'end'], r: [24, 10, 'start'], b: [0, 46, 'middle'], t: [0, -24, 'middle'] }[d];
       lbl = `<text class="dk" x="${x + dx}" y="${y + dy}" text-anchor="${anc}">${name}</text>`;
     }
-    return `<g class="kp${on ? ' on' : ''}" data-nerve="${id}" style="--rc:${col}">${on && single ? `<circle class="ring" cx="${x}" cy="${y}" r="14"/>` : ''}<circle cx="${x}" cy="${y}" r="${on ? (many ? 11 : 14) : 7}" style="fill:${on ? col : 'var(--border-strong)'}"/>${lbl}</g>`;
+    return `<g class="kp on" data-nerve="${id}" style="--rc:${col}">${single ? `<circle class="ring" cx="${x}" cy="${y}" r="14"/>` : ''}<circle cx="${x}" cy="${y}" r="${many ? 9 : 12}" style="fill:var(--ink)"/>${lbl}</g>`;
   };
   const front = Object.entries(KEY_F).map(([k, p]) => dot(k, p)).join('');
   const back = Object.entries(KEY_B).map(([k, p]) => dot(k, p)).join('');
   return `<svg viewBox="0 0 440 420" class="derm" role="img" aria-label="${esc(t('dermAria'))}">
-    <g transform="translate(-130 8) scale(0.5)">${bodyFigure('body thin', 'f')}${front}</g>
-    <g transform="translate(90 8) scale(0.5)">${bodyFigure('body thin', 'b')}${back}</g>
+    <g transform="translate(-130 8) scale(0.5)">${bodyFigure('body thin', 'f')}${dermPaint('f', { hl: H })}${bodyFigure('body thin over', 'f')}${front}</g>
+    <g transform="translate(90 8) scale(0.5)">${bodyFigure('body thin', 'b')}${dermPaint('b', { hl: H })}${bodyFigure('body thin over', 'b')}${back}</g>
     <text class="cap" x="110" y="414" text-anchor="middle">${esc(t('front'))}</text>
     <text class="cap" x="330" y="414" text-anchor="middle">${esc(t('back'))}</text>
   </svg>`;
