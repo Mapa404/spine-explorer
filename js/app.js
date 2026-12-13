@@ -37,6 +37,7 @@ const UI = {
     stepOf: (a, b) => `Paso ${a} de ${b}`, openMap: 'Abrir el mapa de inervación',
     mapIntroDerm: 'La franja de piel que siente cada nervio raquídeo. Sirve para entender por qué un problema en la columna se siente lejos: en el brazo, la pierna o el pecho. Tocá una zona.',
     mDerm: 'Dermatomas', dermList: 'Dermatomas', dermMapAria: 'Mapa de dermatomas de frente y de espalda', dermNote: 'Los límites son aproximados: cambian de una persona a otra y las zonas vecinas se superponen. Por eso una sola raíz lesionada rara vez deja la piel totalmente dormida.', dermTitle: 'Dermatoma', trig: 'Nervio trigémino', trigNote: 'La cara no depende de la columna: la siente el nervio trigémino (V par craneal), que sale del tronco encefálico.', pickDerm: 'Tocá una zona del cuerpo o elegí un nervio de la lista para ver qué piel siente, qué músculos mueve y su reflejo.', seeDerm: 'Ver dermatoma',
+    zoomIn: 'Acercar', zoomOut: 'Alejar', zoomFit: 'Ver el cuerpo entero', zoomHint: 'Pellizcá, usá la rueda del mouse o estos botones para acercar. Arrastrá para moverte.',
     mMyo: 'Músculos', myoRoots: 'Raíces', myoMuscles: 'Músculos', musMapAria: 'Mapa de músculos de frente y de espalda',
     mapIntroMyo: 'Qué músculos mueve cada nervio raquídeo (miotoma). Sirve para entender por qué una raíz comprimida puede debilitar el brazo o la pierna. Tocá una raíz o un músculo.',
     pickMyo: 'Elegí una raíz para ver qué músculos mueve, o tocá un músculo para ver de qué raíces y de qué nervio depende.',
@@ -84,6 +85,7 @@ const UI = {
     stepOf: (a, b) => `Step ${a} of ${b}`, openMap: 'Open the innervation map',
     mapIntroDerm: 'The strip of skin each spinal nerve senses. It explains why a spine problem can be felt far away: in the arm, the leg or the chest. Tap an area.',
     mDerm: 'Dermatomes', dermList: 'Dermatomes', dermMapAria: 'Dermatome map, front and back', dermNote: 'Borders are approximate: they vary between people and neighbouring areas overlap. That is why a single injured root rarely leaves the skin completely numb.', dermTitle: 'Dermatome', trig: 'Trigeminal nerve', trigNote: 'The face does not depend on the spine: it is sensed by the trigeminal nerve (cranial nerve V), which leaves the brainstem.', pickDerm: 'Tap a body area or pick a nerve from the list to see which skin it senses, which muscles it moves and its reflex.', seeDerm: 'See dermatome',
+    zoomIn: 'Zoom in', zoomOut: 'Zoom out', zoomFit: 'Show the whole body', zoomHint: 'Pinch, use the mouse wheel or these buttons to zoom. Drag to move around.',
     mMyo: 'Muscles', myoRoots: 'Roots', myoMuscles: 'Muscles', musMapAria: 'Muscle map, front and back',
     mapIntroMyo: 'Which muscles each spinal nerve moves (myotome). It explains why a compressed root can weaken the arm or the leg. Tap a root or a muscle.',
     pickMyo: 'Pick a root to see which muscles it moves, or tap a muscle to see which roots and nerve it depends on.',
@@ -476,14 +478,14 @@ function renderMap() {
     const roots = MYO_ROOTS.map(id => `<li><button data-level="${id}" class="${s.type === 'level' && s.id === id ? 'sel' : ''}" aria-pressed="${s.type === 'level' && s.id === id}"><i class="swd" style="background:${REGIONS[nerveRegion(id)].color}"></i>${esc(id)}<small>${esc(KEY_MUS[id] ? tx(MUS[KEY_MUS[id]].name) : rootMuscles(id).slice(0, 2).map(x => tx(x.name)).join(', ') || '—')}</small></button></li>`).join('');
     const mus = [...MUSCLES].sort((a, b) => tx(a.name).localeCompare(tx(b.name))).map(x => `<li><button data-muscle="${x.id}" class="${s.type === 'muscle' && s.id === x.id ? 'sel' : ''}" aria-pressed="${s.type === 'muscle' && s.id === x.id}">${esc(tx(x.name))}<small>${esc(x.roots.length > 4 ? x.roots[0] + '–' + x.roots[x.roots.length - 1] : x.roots.join(' '))}</small></button></li>`).join('');
     $('#olist').innerHTML = roots + `<li class="lh" aria-hidden="true">${esc(t('myoMuscles'))}</li>` + mus;
-    $('#mapStage').innerHTML = musMap({ sel: m.sel, t, lang: app.lang });
+    setStage(musMap({ sel: m.sel, t, lang: app.lang }));
     renderMapDetail(); return;
   }
   if (m.mode === 'derm') {
     $('#mapLegend').innerHTML = ['cervical', 'thoracic', 'lumbar', 'sacral'].map(r => `<span><i class="swd" style="background:${REGIONS[r].color}"></i>${esc(tx(REGIONS[r].name))}</span>`).join('') + `<span><i class="swd" style="background:var(--region-nervio)"></i>${esc(t('trig'))}</span>`;
     const cur = m.sel && m.sel.id;
     $('#olist').innerHTML = DERM_ORDER.map(id => `<li><button data-level="${id}" class="${cur === id ? 'sel' : ''}" aria-pressed="${cur === id}"><i class="swd" style="background:${dermColor(id)}"></i>${esc(dermName(id))}<small>${esc(id[0] === 'V' ? t('trig') : tx(NERVES[id].derm))}</small></button></li>`).join('');
-    $('#mapStage').innerHTML = dermMap({ sel: cur, t });
+    setStage(dermMap({ sel: cur, t }));
     renderMapDetail(); return;
   }
   const sw = (cls, col = 'var(--ink)') => `<svg viewBox="0 0 34 8"><path class="lk on ${cls}" d="M1 4 H33" style="--lc:${col};opacity:1"/></svg>`;
@@ -495,7 +497,7 @@ function renderMap() {
     const segs = m.mode === 'anat' ? segRange(o) : Object.entries(CHART_LINKS).filter(([, a]) => a.includes(o.id)).map(([k]) => k).join(', ');
     return `<li><button data-organ="${o.id}" class="${m.sel && m.sel.type === 'organ' && m.sel.id === o.id ? 'sel' : ''}">${esc(tx(o.name))}<small>${esc(segs)}</small></button></li>`;
   }).join('');
-  $('#mapStage').innerHTML = organMap({ lang: app.lang, mode: m.mode, sel: m.sel, t });
+  setStage(organMap({ lang: app.lang, mode: m.mode, sel: m.sel, t }));
   renderMapDetail();
 }
 function segRange(o) {
@@ -589,7 +591,7 @@ function dermDetail(id) {
     <div class="diabox">${dermFigure({ lang: app.lang, hl: id === 'S4' ? ['S4', 'S5'] : [id], t, single: true })}</div>${note}
     <div class="actions"><button class="btn" data-atlas="N_${id}">${esc(t('navAtlas'))}: ${esc(t('nerve'))} ${esc(id)}</button><button class="btn" data-mapmyo="${id === 'S4' ? 'S4' : id}">${esc(t('seeMyo'))}</button></div>`;
 }
-$('#mapModes').addEventListener('click', e => { const b = e.target.closest('[data-mm]'); if (!b) return; app.map = { mode: b.dataset.mm, sel: null }; renderMap(); updateHash(); });
+$('#mapModes').addEventListener('click', e => { const b = e.target.closest('[data-mm]'); if (!b) return; Z.k = 1; app.map = { mode: b.dataset.mm, sel: null }; renderMap(); updateHash(); });
 function mapPick(e) {
   const lv = e.target.closest('[data-level]'), og = e.target.closest('[data-organ]'), mu = e.target.closest('[data-muscle]');
   let sel = null;
@@ -600,6 +602,78 @@ function mapPick(e) {
   if (app.map.sel && app.map.sel.type === sel.type && app.map.sel.id === sel.id) sel = null;
   app.map.sel = sel; renderMap();
 }
+// ---------- zoom y paneo del mapa ----------
+const Z = { k: 1, cx: null, cy: null, max: 6 }; // cx, cy: centro de la vista en unidades del SVG
+const ICON_FIT = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+function setStage(html) {
+  $('#mapStage').innerHTML = html + `<div class="zoomctl" role="group" aria-label="${esc(t('zoomHint'))}" title="${esc(t('zoomHint'))}">
+    <button type="button" data-z="in" aria-label="${esc(t('zoomIn'))}" title="${esc(t('zoomIn'))}">+</button>
+    <button type="button" data-z="out" aria-label="${esc(t('zoomOut'))}" title="${esc(t('zoomOut'))}">−</button>
+    <button type="button" data-z="fit" aria-label="${esc(t('zoomFit'))}" title="${esc(t('zoomFit'))}">${ICON_FIT}</button></div>`;
+  applyZoom();
+}
+const stageSvg = () => $('#mapStage > svg');
+const baseVB = (svg) => (svg.dataset.vb || (svg.dataset.vb = svg.getAttribute('viewBox'))).split(/[ ,]+/).map(Number);
+function applyZoom() {
+  const svg = stageSvg(); if (!svg) return;
+  const [bx, by, bw, bh] = baseVB(svg); Z.k = Math.min(Z.max, Math.max(1, Z.k));
+  const w = bw / Z.k, h = bh / Z.k;
+  if (Z.cx == null || Z.k === 1) { Z.cx = bx + bw / 2; Z.cy = by + bh / 2; }
+  Z.cx = Math.min(bx + bw - w / 2, Math.max(bx + w / 2, Z.cx)); Z.cy = Math.min(by + bh - h / 2, Math.max(by + h / 2, Z.cy));
+  svg.setAttribute('viewBox', `${Z.cx - w / 2} ${Z.cy - h / 2} ${w} ${h}`); svg.style.setProperty('--zk', Math.sqrt(Z.k));
+  $('#mapStage').classList.toggle('zoomed', Z.k > 1.001);
+  const zi = $('#mapStage [data-z=in]'), zo = $('#mapStage [data-z=out]'), zf = $('#mapStage [data-z=fit]');
+  if (zi) { zi.disabled = Z.k >= Z.max - 1e-3; zo.disabled = zf.disabled = Z.k <= 1.001; }
+}
+const toSvg = (inv, cx, cy) => new DOMPoint(cx, cy).matrixTransform(inv);
+function zoomAt(f, cx, cy) {
+  const svg = stageSvg(); if (!svg) return;
+  const inv = svg.getScreenCTM().inverse(); const p = toSvg(inv, cx, cy);
+  const k0 = Z.k; Z.k = Math.min(Z.max, Math.max(1, Z.k * f));
+  Z.cx = p.x - (p.x - Z.cx) * (k0 / Z.k); Z.cy = p.y - (p.y - Z.cy) * (k0 / Z.k); applyZoom();
+}
+const ptrs = new Map(); let gest = null, dragged = false;
+function gestStart() {
+  const svg = stageSvg(); if (!svg) return;
+  const pts = [...ptrs.values()]; const mid = pts.reduce((a, q) => [a[0] + q[0] / pts.length, a[1] + q[1] / pts.length], [0, 0]);
+  const d = pts.length > 1 ? Math.hypot(pts[0][0] - pts[1][0], pts[0][1] - pts[1][1]) : 0;
+  const inv = svg.getScreenCTM().inverse();
+  gest = { inv, k0: Z.k, x0: Z.cx, y0: Z.cy, d0: d, m0: toSvg(inv, mid[0], mid[1]), c0: mid };
+}
+$('#mapStage').addEventListener('pointerdown', e => {
+  if (e.target.closest('.zoomctl') || !e.target.closest('svg') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  ptrs.set(e.pointerId, [e.clientX, e.clientY]); dragged = false; gestStart();
+});
+$('#mapStage').addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId) || !gest) return;
+  ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  const pts = [...ptrs.values()]; const mid = pts.reduce((a, q) => [a[0] + q[0] / pts.length, a[1] + q[1] / pts.length], [0, 0]);
+  if (!dragged && Math.hypot(mid[0] - gest.c0[0], mid[1] - gest.c0[1]) < 5 && pts.length < 2) return;
+  if (!dragged) { dragged = true; try { e.target.setPointerCapture && $('#mapStage').setPointerCapture(e.pointerId); } catch (_) {} }
+  if (pts.length > 1 && window.GestureEvent) return; // Safari: el pellizco lo maneja gesturechange
+  let k = gest.k0;
+  if (pts.length > 1 && gest.d0) k = Math.min(Z.max, Math.max(1, gest.k0 * Math.hypot(pts[0][0] - pts[1][0], pts[0][1] - pts[1][1]) / gest.d0));
+  const pm = toSvg(gest.inv, mid[0], mid[1]);
+  Z.k = k; Z.cx = gest.m0.x - (pm.x - gest.x0) * (gest.k0 / k); Z.cy = gest.m0.y - (pm.y - gest.y0) * (gest.k0 / k);
+  applyZoom();
+});
+const ptrEnd = e => { if (!ptrs.delete(e.pointerId)) return; if (ptrs.size) gestStart(); else gest = null; };
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => $('#mapStage').addEventListener(ev, ptrEnd));
+$('#mapStage').addEventListener('click', e => { if (dragged) { e.stopImmediatePropagation(); e.preventDefault(); dragged = false; } }, true);
+$('#mapStage').addEventListener('wheel', e => {
+  if (!stageSvg() || e.target.closest('.zoomctl')) return;
+  if (!e.ctrlKey && !e.metaKey && Z.k <= 1.001 && e.deltaY > 0) return; // sin zoom, la rueda hacia abajo sigue bajando la página
+  e.preventDefault(); zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX, e.clientY);
+}, { passive: false });
+$('#mapStage').addEventListener('click', e => {
+  const b = e.target.closest('[data-z]'); if (!b) return;
+  if (b.dataset.z === 'fit') { Z.k = 1; applyZoom(); return; }
+  const r = stageSvg().getBoundingClientRect(); zoomAt(b.dataset.z === 'in' ? 1.6 : 1 / 1.6, r.left + r.width / 2, r.top + r.height / 2);
+});
+// gesto de Safari (iPad/Mac) para pellizcar
+let gs0 = 1;
+$('#mapStage').addEventListener('gesturestart', e => { e.preventDefault(); gs0 = Z.k; });
+$('#mapStage').addEventListener('gesturechange', e => { e.preventDefault(); const k0 = Z.k; zoomAt((gs0 * e.scale) / k0, e.clientX, e.clientY); });
 $('#mapStage').addEventListener('click', mapPick);
 $('#mapStage').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mapPick(e); } });
 $('#olist').addEventListener('click', mapPick);
