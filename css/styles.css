@@ -3,6 +3,7 @@
   --bg:#f4f6f8; --grid-line:#e3e8ed; --surface-1:#ffffff; --surface-2:#eef1f4; --surface-3:#e3e7eb;
   --border:#d5dbe1; --border-strong:#8a949e; --ink:#1f2933; --ink-muted:#5a6672;
   --primary:#1f2933; --primary-hover:#36424e; --on-primary:#ffffff; --primary-soft:#e6e9ec; --focus:var(--primary);
+  --muscle:#d9b2a8; --muscle-line:#a8766b;
   --highlight:#f4c95d; --on-highlight:#3d2c00; --success:#1e7a4c; --danger:#b3261e; --warning:#8a5a00;
   --region-cervical:#2f6fd6; --region-toracica:#2e9a55; --region-lumbar:#e0962e; --region-sacro:#d2433a; --region-coccix:#7b4fc9;
   --region-disco:#c3cdd6; --region-nervio:#e3b92a; --region-medula:#efd98c;
@@ -15,6 +16,7 @@
   --border:#323a42; --border-strong:#66717c; --ink:#e8ecef; --ink-muted:#a3adb6;
   --primary:#e8ecef; --primary-hover:#c9d0d6; --on-primary:#12161a; --primary-soft:#2c333a;
   --success:#5fcb8e; --danger:#f28b82; --warning:#f4c95d;
+  --muscle:#6d4b46; --muscle-line:#a3776f;
   --region-cervical:#7db4ff; --region-toracica:#5fcb8e; --region-lumbar:#f2a541; --region-sacro:#f0806f; --region-coccix:#b4a5ff;
   --region-disco:#8796a3; --region-nervio:#f2d35b; --region-medula:#ede3b8;
   --bone:#e9dfca;
@@ -91,7 +93,7 @@ main{margin-top:16px}
 .atb{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;z-index:3;pointer-events:none}
 .atb>*{pointer-events:auto}
 .atb #colorModes{margin-left:auto}
-.seg.wide{width:100%;display:grid;grid-template-columns:1fr 1fr}.seg.wide button:nth-child(3){grid-column:1/-1}.seg.wide button{min-width:0;justify-content:center;white-space:normal;text-align:center;padding:4px 6px;font-size:11px;letter-spacing:.02em}
+.seg.wide{width:100%;display:grid;grid-template-columns:1fr 1fr}.seg.wide button{min-width:0;justify-content:center;white-space:normal;text-align:center;padding:4px 6px;font-size:11px;letter-spacing:.02em}
 .abottom{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;z-index:3;pointer-events:none}
 .abottom>*{pointer-events:auto}
 .ctl{display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--surface-1);border-radius:0;min-height:34px;padding:0 10px;font-size:12px;line-height:16px;font-weight:500;color:var(--ink);cursor:pointer;user-select:none}
@@ -229,7 +231,26 @@ dd{margin:0;color:var(--ink);font-size:14px}
 .body .skin{fill:var(--surface-1);stroke:var(--ink-muted);stroke-width:1.3;stroke-linejoin:round}
 .body .detail path,.body .detail circle,.body .detail ellipse{fill:none;stroke:var(--ink-muted);stroke-width:1;stroke-linecap:round;opacity:.55}
 .body .detail .spine{stroke-dasharray:3 4}
-.body.over{pointer-events:none}.body.over .skin{fill:none}
+.body.over{pointer-events:none}
+.mf{fill:var(--muscle);stroke:var(--muscle-line);stroke-width:.8;transition:fill .2s,opacity .2s}
+.fib{fill:none;stroke:var(--muscle-line);stroke-width:.6;opacity:.55;pointer-events:none}
+.mu.off .mf,.mu1.off{fill:var(--surface-2);stroke:var(--border)}.mu.off .fib{opacity:.15}
+.mu.s .mf,.mu1.s{fill:color-mix(in srgb,var(--mc) 38%,var(--surface-1));stroke:var(--mc)}
+.mu.p .mf,.mu1.p,.mu.m .mf,.mu1.m{fill:var(--mc);stroke:var(--ink);stroke-width:1.2}
+.mu.p .fib,.mu.m .fib{stroke:var(--surface-1);opacity:.45}
+.mmap .mu{cursor:pointer;outline:none}
+.mmap .mu:hover .mf{stroke:var(--highlight);stroke-width:2.5}
+.mmap .mu:focus-visible .mf{stroke:var(--ink);stroke-width:3}
+.ml{font-family:var(--font);font-size:15px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--surface-1);stroke-width:4px;pointer-events:none}
+.mapdetail h4.sub,#mapDetail h4.sub{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted);margin:18px 0 0;font-weight:500}
+#mapDetail .muted{color:var(--ink-muted);font-size:12px;display:block;margin-top:4px}
+.segs b[data-level]{cursor:pointer}
+.olist li.lh{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted);padding:14px 8px 4px}
+.mlist{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.mlist button{font-size:13px;padding:4px 8px;min-height:32px;border:1px solid var(--border);background:var(--surface-1);color:var(--ink);border-radius:0;cursor:pointer}
+.mlist button.p{border-color:var(--ink);font-weight:600;border-left:4px solid var(--mc)}
+.mlist button:hover{background:var(--surface-2)}
+.segs b.p{background:var(--ink);color:var(--surface-1);border-color:var(--ink)}.body.over .skin{fill:none}
 .dz{fill:color-mix(in srgb,var(--rc) var(--mx),var(--surface-1));stroke:var(--surface-1);stroke-width:1;transition:opacity .2s,fill .2s}
 .dz.off{fill:var(--surface-2);opacity:.9}
 .dz.on{fill:var(--rc);stroke:var(--ink);stroke-width:2}
@@ -285,7 +306,7 @@ dd{margin:0;color:var(--ink);font-size:14px}
 .kp .ring{fill:none!important;stroke:var(--rc);stroke-width:3;animation:kp 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes kp{from{transform:scale(1);opacity:.9}to{transform:scale(2.2);opacity:0}}
 .kp .dk{font-family:var(--font);font-size:28px;font-weight:600;fill:var(--ink)}
-.derm .cap,.dmap .cap{font-family:var(--font);font-size:11px;font-weight:500;fill:var(--ink-muted);letter-spacing:.06em;text-transform:uppercase}
+.derm .cap,.dmap .cap,.mmap .cap{font-family:var(--font);font-size:11px;font-weight:500;fill:var(--ink-muted);letter-spacing:.06em;text-transform:uppercase}
 
 /* mapa */
 .maplayout{display:grid;grid-template-columns:300px minmax(0,1fr) 400px;gap:24px;height:calc(100vh - 140px);min-height:620px}

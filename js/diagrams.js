@@ -3,6 +3,7 @@ import { ORGANS, SEGMENTS, CHART_LINKS, CHART_LEVELS } from './data-organs.js';
 import { REGIONS, nerveRegion } from './data-anatomy.js';
 import { BODY } from './body-data.js';
 import { DERM, DERM_LBL } from './derm-data.js';
+import { MUSCLES, MUS_SHAPES, MUS_LBL } from './muscle-data.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
@@ -163,6 +164,49 @@ export function dermMap({ sel, t }) {
     <text class="cap" x="693" y="772" text-anchor="middle">${esc(t('back'))}</text>
   </svg>`;
 }
+// ---------- miotomas: músculos de frente y de espalda ----------
+export const MUS = Object.fromEntries(MUSCLES.map(m => [m.id, m]));
+// estado de un músculo según la selección: 'p' raíz principal, 's' raíz secundaria, 'm' músculo elegido
+function musState(m, sel) {
+  if (!sel) return '';
+  if (sel.type === 'muscle') return sel.id === m.id ? 'm' : 'off';
+  if (m.primary.includes(sel.id) || (!m.primary.length && m.roots.includes(sel.id))) return 'p';
+  return m.roots.includes(sel.id) ? 's' : 'off';
+}
+export function musMap({ sel, t, lang }) {
+  const col = sel && sel.type === 'level' ? REGIONS[nerveRegion(sel.id)].color : 'var(--highlight)';
+  const seen = new Set();
+  const fig = (side, tx) => {
+    const shp = MUS_SHAPES[side];
+    const body = MUSCLES.filter(m => shp[m.id]).map(m => {
+      const st = musState(m, sel); const nm = m.name[lang] || m.name.es;
+      const first = !seen.has(m.id); seen.add(m.id);
+      const a11y = first ? `tabindex="0" role="button" aria-pressed="${st === 'm'}" aria-label="${esc(nm)}"` : 'aria-hidden="true"';
+      return `<g class="mu${st ? ' ' + st : ''}" data-muscle="${m.id}" ${a11y}><path class="mf" d="${shp[m.id].d}"/><path class="fib" d="${shp[m.id].f}"/><title>${esc(nm)}</title></g>`;
+    }).join('');
+    let lbl = '';
+    if (sel && sel.type === 'muscle' && MUS_LBL[side][sel.id]) {
+      const [x, y] = MUS_LBL[side][sel.id]; const m = MUS[sel.id];
+      lbl = `<text class="ml" x="${x}" y="${y + 5}" text-anchor="middle">${esc(m.name[lang] || m.name.es)}</text>`;
+    }
+    return `<g transform="translate(${tx} 4) scale(0.96)">${bodyFigure('body', side)}<g class="mus" style="--mc:${col}">${body}</g>${bodyFigure('body over', side)}${lbl}</g>`;
+  };
+  return `<svg viewBox="0 0 860 780" class="omap mmap" role="group" aria-label="${esc(t('musMapAria'))}">
+    ${fig('f', -112)}${fig('b', 232)}
+    <text class="cap" x="349" y="772" text-anchor="middle">${esc(t('front'))}</text>
+    <text class="cap" x="693" y="772" text-anchor="middle">${esc(t('back'))}</text>
+  </svg>`;
+}
+// figura chica: los músculos de una raíz (o un músculo) en las dos vistas
+export function musFigure({ sel, t, lang }) {
+  const col = sel.type === 'level' ? REGIONS[nerveRegion(sel.id)].color : 'var(--highlight)';
+  const fig = (side) => `${bodyFigure('body thin', side)}<g class="mus" style="--mc:${col}">${MUSCLES.filter(m => MUS_SHAPES[side][m.id]).map(m => { const st = musState(m, sel); return `<path class="mf mu1 ${st}" d="${MUS_SHAPES[side][m.id].d}"/>`; }).join('')}</g>${bodyFigure('body thin over', side)}`;
+  return `<svg viewBox="0 0 440 420" class="derm" role="img" aria-label="${esc(t('musMapAria'))}">
+    <g transform="translate(-130 8) scale(0.5)">${fig('f')}</g><g transform="translate(90 8) scale(0.5)">${fig('b')}</g>
+    <text class="cap" x="110" y="414" text-anchor="middle">${esc(t('front'))}</text>
+    <text class="cap" x="330" y="414" text-anchor="middle">${esc(t('back'))}</text></svg>`;
+}
+
 const KEY_F = { C3: [455, 142], C4: [392, 152], C5: [362, 276], T1: [394, 280], C6: [334, 428], C7: [356, 456], C8: [379, 446], T2: [408, 252], T3: [447, 204], T4: [448, 218], T5: [447, 230], T6: [447, 242], T7: [447, 254], T8: [447, 266], T9: [447, 282], T10: [480, 316], T11: [447, 336], T12: [444, 368], L1: [442, 384], L2: [440, 450], L3: [465, 550], L4: [461, 727], L5: [440, 752] };
 const KEY_B = { C2: [486, 70], S1: [422, 757], S2: [442, 549], S3: [456, 406], S4: [480, 398], S5: [480, 398], Co1: [480, 384] };
 const LDIR = { C3: 'r', C4: 'l', C5: 'l', C6: 't', C7: 'b', C8: 'r', T1: 't', T2: 'l', T10: 'r', T12: 'l', L1: 'l', L2: 'l', L3: 'r', L4: 'r', L5: 'l', C2: 'r', S1: 'l', S2: 'l', S3: 'l', S4: 'r', Co1: 't' };
