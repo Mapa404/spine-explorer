@@ -38,6 +38,7 @@ const UI = {
     mapIntroDerm: 'La franja de piel que siente cada nervio raquídeo. Sirve para entender por qué un problema en la columna se siente lejos: en el brazo, la pierna o el pecho. Tocá una zona.',
     mDerm: 'Dermatomas', dermList: 'Dermatomas', dermMapAria: 'Mapa de dermatomas de frente y de espalda', dermNote: 'Los límites son aproximados: cambian de una persona a otra y las zonas vecinas se superponen. Por eso una sola raíz lesionada rara vez deja la piel totalmente dormida.', dermTitle: 'Dermatoma', trig: 'Nervio trigémino', trigNote: 'La cara no depende de la columna: la siente el nervio trigémino (V par craneal), que sale del tronco encefálico.', pickDerm: 'Tocá una zona del cuerpo o elegí un nervio de la lista para ver qué piel siente, qué músculos mueve y su reflejo.', seeDerm: 'Ver dermatoma',
     zoomIn: 'Acercar', zoomOut: 'Alejar', zoomFit: 'Ver el cuerpo entero', zoomHint: 'Pellizcá, usá la rueda del mouse o estos botones para acercar. Arrastrá para moverte.',
+    hidePanel: 'Ocultar panel', showPanel: 'Mostrar panel',
     mMyo: 'Músculos', myoRoots: 'Raíces', myoMuscles: 'Músculos', musMapAria: 'Mapa de músculos de frente y de espalda',
     mapIntroMyo: 'Qué músculos mueve cada nervio raquídeo (miotoma). Sirve para entender por qué una raíz comprimida puede debilitar el brazo o la pierna. Tocá una raíz o un músculo.',
     pickMyo: 'Elegí una raíz para ver qué músculos mueve, o tocá un músculo para ver de qué raíces y de qué nervio depende.',
@@ -86,6 +87,7 @@ const UI = {
     mapIntroDerm: 'The strip of skin each spinal nerve senses. It explains why a spine problem can be felt far away: in the arm, the leg or the chest. Tap an area.',
     mDerm: 'Dermatomes', dermList: 'Dermatomes', dermMapAria: 'Dermatome map, front and back', dermNote: 'Borders are approximate: they vary between people and neighbouring areas overlap. That is why a single injured root rarely leaves the skin completely numb.', dermTitle: 'Dermatome', trig: 'Trigeminal nerve', trigNote: 'The face does not depend on the spine: it is sensed by the trigeminal nerve (cranial nerve V), which leaves the brainstem.', pickDerm: 'Tap a body area or pick a nerve from the list to see which skin it senses, which muscles it moves and its reflex.', seeDerm: 'See dermatome',
     zoomIn: 'Zoom in', zoomOut: 'Zoom out', zoomFit: 'Show the whole body', zoomHint: 'Pinch, use the mouse wheel or these buttons to zoom. Drag to move around.',
+    hidePanel: 'Hide panel', showPanel: 'Show panel',
     mMyo: 'Muscles', myoRoots: 'Roots', myoMuscles: 'Muscles', musMapAria: 'Muscle map, front and back',
     mapIntroMyo: 'Which muscles each spinal nerve moves (myotome). It explains why a compressed root can weaken the arm or the leg. Tap a root or a muscle.',
     pickMyo: 'Pick a root to see which muscles it moves, or tap a muscle to see which roots and nerve it depends on.',
@@ -702,6 +704,34 @@ $('#resetQuiz').addEventListener('click', () => { app.quiz = {}; renderQuiz(); }
 $('#goChal').addEventListener('click', () => { setView('atlas'); startChal(); });
 
 // ---------- vistas ----------
+// ---------- paneles laterales colapsables ----------
+const CHEV = (d) => `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="${d === 'l' ? 'M10 3 5 8l5 5' : 'M6 3l5 5-5 5'}" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+const PANELS = { l: $$('#leftCol, #viewMap .lcol'), r: $$('#rightCol, #viewMap .rcol') };
+function setupPanels() {
+  for (const side of ['l', 'r']) PANELS[side].forEach(aside => {
+    aside.querySelectorAll('.ph-head').forEach(h => h.insertAdjacentHTML('beforeend', `<button type="button" class="pcollapse" data-panel="${side}" aria-expanded="true">${CHEV(side)}</button>`));
+    aside.insertAdjacentHTML('afterbegin', `<button type="button" class="prail" data-panel="${side}" aria-expanded="false">${CHEV(side === 'l' ? 'r' : 'l')}<span></span></button>`);
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.pcollapse,.prail'); if (!b) return;
+    const side = b.dataset.panel, open = b.classList.contains('prail');
+    document.body.classList.toggle('collapse-' + side, !open); store.set('se-collapse-' + side, open ? '0' : '1');
+    updateRails();
+    const aside = b.closest('aside');
+    requestAnimationFrame(() => { const f = open ? [...aside.querySelectorAll('.pcollapse')].find(x => !x.closest('[hidden]')) : aside.querySelector('.prail'); if (f) f.focus(); });
+  });
+  ['l', 'r'].forEach(side => document.body.classList.toggle('collapse-' + side, store.get('se-collapse-' + side, '0') === '1'));
+}
+function updateRails() {
+  for (const side of ['l', 'r']) PANELS[side].forEach(aside => {
+    const h = [...aside.querySelectorAll('.ph-head h2')].find(x => !x.closest('[hidden]')) || aside.querySelector('.ph-head h2');
+    const name = h ? h.textContent : '';
+    const rail = aside.querySelector('.prail'); rail.querySelector('span').textContent = name;
+    rail.setAttribute('aria-label', `${t('showPanel')}: ${name}`); rail.title = t('showPanel');
+    aside.querySelectorAll('.pcollapse').forEach(b => { b.setAttribute('aria-label', `${t('hidePanel')}: ${name}`); b.title = t('hidePanel'); });
+  });
+}
+setupPanels();
 function setView(v, silent) {
   if (app.chal && v !== 'atlas') stopChal();
   if (v !== 'lessons') stopPlay();
@@ -709,7 +739,7 @@ function setView(v, silent) {
   $$('#views [data-view]').forEach(b => b.setAttribute('aria-selected', b.dataset.view === v));
   $('#layout3d').hidden = !(v === 'atlas' || v === 'lessons');
   $('#viewMap').hidden = v !== 'map'; $('#viewQuiz').hidden = v !== 'quiz';
-  $('#atlasList').hidden = v !== 'atlas'; $('#lessonListWrap').hidden = v !== 'lessons';
+  $('#atlasList').hidden = v !== 'atlas'; $('#lessonListWrap').hidden = v !== 'lessons'; updateRails();
   if (v === 'atlas') {
     app.lesson = null;
     scene && scene.set({ dim: false, ghost: false, sel: app.sel ? [app.sel] : [], primary: app.sel, iso: app.iso, parts: app.parts, show: { nerves: $('#tNerves').checked, cord: $('#tCord').checked, discs: $('#tDiscs').checked, ribs: $('#tRibs').checked, ctx: $('#tCtx').checked }, explode: $('#tExplode').value / 100, boneOpacity: $('#tBone').value / 100 });
@@ -804,6 +834,7 @@ function applyLang() {
   $$('[data-i18n]').forEach(el => { const v = t(el.dataset.i18n); if (typeof v === 'string') el.textContent = v; });
   $$('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   $$('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
+  updateRails();
   const md = document.querySelector('meta[name="description"]'); if (md) md.content = t('metaDesc');
   const cv = document.querySelector('#three canvas'); if (cv) cv.setAttribute('aria-label', t('aCanvas'));
   $$('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === app.lang));

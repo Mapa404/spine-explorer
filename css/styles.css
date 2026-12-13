@@ -66,7 +66,7 @@ header.top{display:flex;align-items:center;gap:16px;padding-bottom:16px;border-b
 main{margin-top:16px}
 
 /* layout 3D */
-.layout{display:grid;grid-template-columns:300px minmax(0,1fr) 400px;gap:24px;height:calc(100vh - 140px);min-height:620px}
+.layout{--lw:300px;--rw:400px;display:grid;grid-template-columns:var(--lw) minmax(0,1fr) var(--rw);transition:grid-template-columns .2s;gap:24px;height:calc(100vh - 140px);min-height:620px}
 .lcol{display:flex;flex-direction:column;min-height:0;overflow:hidden}
 #atlasList,#lessonListWrap{display:flex;flex-direction:column;min-height:0;flex:1}
 .fbox{padding:12px 20px;border-bottom:1px solid var(--border)}
@@ -308,8 +308,27 @@ dd{margin:0;color:var(--ink);font-size:14px}
 .kp .dk{font-family:var(--font);font-size:28px;font-weight:600;fill:var(--ink)}
 .derm .cap,.dmap .cap,.mmap .cap{font-family:var(--font);font-size:11px;font-weight:500;fill:var(--ink-muted);letter-spacing:.06em;text-transform:uppercase}
 
+/* paneles colapsables */
+.ph-head{position:relative}
+.pcollapse{margin-left:auto;width:32px;height:32px;min-height:32px!important;border:1px solid var(--border);background:var(--surface-1);color:var(--ink);display:grid;place-items:center;padding:0;border-radius:0;flex:none}
+.pcollapse:hover{background:var(--surface-2)}
+.ph-head h2+.pcollapse,.ph-head .pcollapse{order:99}
+.prail{display:none}
+@media (min-width:1041px){
+body.collapse-l :is(.layout,.maplayout){--lw:48px}
+body.collapse-r :is(.layout,.maplayout){--rw:48px}
+body.collapse-l :is(#leftCol,#viewMap .lcol)>:not(.prail),body.collapse-r :is(#rightCol,#viewMap .rcol)>:not(.prail){display:none!important}
+body.collapse-l :is(#leftCol,#viewMap .lcol)>.prail,body.collapse-r :is(#rightCol,#viewMap .rcol)>.prail{display:flex}
+body.collapse-l :is(#leftCol,#viewMap .lcol),body.collapse-r :is(#rightCol,#viewMap .rcol){overflow:hidden}
+}
+.prail{flex-direction:column;align-items:center;gap:14px;width:100%;height:100%;min-height:200px;border:0;background:var(--surface-1);color:var(--ink);padding:14px 0;cursor:pointer;border-radius:0}
+.prail:hover{background:var(--surface-2)}
+.prail svg{flex:none;border:1px solid var(--border);width:32px;height:32px;padding:7px;background:var(--surface-1)}
+.prail span{writing-mode:vertical-rl;font-size:12px;line-height:16px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.prail:focus-visible,.pcollapse:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+
 /* mapa */
-.maplayout{display:grid;grid-template-columns:300px minmax(0,1fr) 400px;gap:24px;height:calc(100vh - 140px);min-height:620px}
+.maplayout{--lw:300px;--rw:400px;display:grid;grid-template-columns:var(--lw) minmax(0,1fr) var(--rw);transition:grid-template-columns .2s;gap:24px;height:calc(100vh - 140px);min-height:620px}
 .mapside .body{padding:16px 20px;overflow:auto;flex:1}
 .mapstage>svg{touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none;cursor:default}
 .mapstage.zoomed path{vector-effect:non-scaling-stroke}
@@ -383,7 +402,7 @@ body.present .atb{right:240px}
 
 @media (max-width:1440px){ .brand p{display:none} }
 @media (max-width:1280px){
-  .layout,.maplayout{grid-template-columns:260px minmax(0,1fr) 340px;gap:16px}
+  .layout,.maplayout{--lw:260px;--rw:340px;gap:16px}
   .search{flex-basis:200px}
   .search .ph{display:none}
 }
@@ -397,6 +416,7 @@ body.present .atb{right:240px}
   .lcol{max-height:360px}
   .omap{height:auto}
   .hint{display:none}
+  .pcollapse{display:none}
 }
 @media (max-width:640px){
   .wrap{padding:12px}
