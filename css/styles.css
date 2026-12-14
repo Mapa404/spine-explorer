@@ -243,6 +243,12 @@ dd{margin:0;color:var(--ink);font-size:14px}
 .mmap .mu:focus-visible .mf{stroke:var(--ink);stroke-width:3}
 .ml{font-family:var(--font);font-size:calc(15px / var(--zk,1));font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--surface-1);stroke-width:4px;pointer-events:none}
 .mapdetail h4.sub,#mapDetail h4.sub{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted);margin:18px 0 0;font-weight:500}
+.mhint{margin-top:16px!important}
+.mmulti div{grid-template-columns:120px 1fr 32px;align-items:start}
+.mmulti .linkbtn{font-size:13px;text-align:left;font-weight:600}
+.mrm{width:28px;height:28px;border:1px solid var(--border);background:var(--surface-1);color:var(--ink);display:grid;place-items:center;padding:0;border-radius:0}
+.mrm:hover{background:var(--surface-2)}
+.segs1{font-size:12px;padding:2px 6px;border:1px solid var(--border);background:var(--surface-2);cursor:pointer}
 #mapDetail .muted{color:var(--ink-muted);font-size:12px;display:block;margin-top:4px}
 .segs b[data-level]{cursor:pointer}
 .olist li.lh{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted);padding:14px 8px 4px}
@@ -351,6 +357,7 @@ body.collapse-l :is(#leftCol,#viewMap .lcol),body.collapse-r :is(#rightCol,#view
 .olist button:hover{background:var(--surface-2)}
 .olist button.sel{background:var(--primary-soft);border-color:var(--primary);font-weight:600}
 .segs{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.segs{grid-template-columns:none}dl dd div.segs{display:flex;padding:0;border-bottom:0;gap:4px;margin-bottom:4px}
 .segs b{font-size:12px;line-height:16px;padding:2px 6px;background:var(--surface-2);border:1px solid var(--border);color:var(--ink);font-weight:600}
 
 /* repaso */

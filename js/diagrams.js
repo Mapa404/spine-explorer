@@ -169,7 +169,7 @@ export const MUS = Object.fromEntries(MUSCLES.map(m => [m.id, m]));
 // estado de un músculo según la selección: 'p' raíz principal, 's' raíz secundaria, 'm' músculo elegido
 function musState(m, sel) {
   if (!sel) return '';
-  if (sel.type === 'muscle') return sel.id === m.id ? 'm' : 'off';
+  if (sel.type === 'muscle') return (sel.ids || [sel.id]).includes(m.id) ? 'm' : 'off';
   if (m.primary.includes(sel.id) || (!m.primary.length && m.roots.includes(sel.id))) return 'p';
   return m.roots.includes(sel.id) ? 's' : 'off';
 }
@@ -185,10 +185,10 @@ export function musMap({ sel, t, lang }) {
       return `<g class="mu${st ? ' ' + st : ''}" data-muscle="${m.id}" ${a11y}><path class="mf" d="${shp[m.id].d}"/><path class="fib" d="${shp[m.id].f}"/><title>${esc(nm)}</title></g>`;
     }).join('');
     let lbl = '';
-    if (sel && sel.type === 'muscle' && MUS_LBL[side][sel.id]) {
-      const [x, y] = MUS_LBL[side][sel.id]; const m = MUS[sel.id];
-      lbl = `<text class="ml" x="${x}" y="${y + 5}" text-anchor="middle">${esc(m.name[lang] || m.name.es)}</text>`;
-    }
+    if (sel && sel.type === 'muscle') lbl = (sel.ids || [sel.id]).filter(id => MUS_LBL[side][id]).map(id => {
+      const [x, y] = MUS_LBL[side][id]; const m = MUS[id];
+      return `<text class="ml" x="${x}" y="${y + 5}" text-anchor="middle">${esc(m.name[lang] || m.name.es)}</text>`;
+    }).join('');
     return `<g transform="translate(${tx} 4) scale(0.96)">${bodyFigure('body', side)}<g class="mus" style="--mc:${col}">${body}</g>${bodyFigure('body over', side)}${lbl}</g>`;
   };
   return `<svg viewBox="0 0 860 780" class="omap mmap" role="group" aria-label="${esc(t('musMapAria'))}">

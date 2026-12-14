@@ -38,6 +38,7 @@ const UI = {
     mapIntroDerm: 'La franja de piel que siente cada nervio raquídeo. Sirve para entender por qué un problema en la columna se siente lejos: en el brazo, la pierna o el pecho. Tocá una zona.',
     mDerm: 'Dermatomas', dermList: 'Dermatomas', dermMapAria: 'Mapa de dermatomas de frente y de espalda', dermNote: 'Los límites son aproximados: cambian de una persona a otra y las zonas vecinas se superponen. Por eso una sola raíz lesionada rara vez deja la piel totalmente dormida.', dermTitle: 'Dermatoma', trig: 'Nervio trigémino', trigNote: 'La cara no depende de la columna: la siente el nervio trigémino (V par craneal), que sale del tronco encefálico.', pickDerm: 'Tocá una zona del cuerpo o elegí un nervio de la lista para ver qué piel siente, qué músculos mueve y su reflejo.', seeDerm: 'Ver dermatoma',
     zoomIn: 'Acercar', zoomOut: 'Alejar', zoomFit: 'Ver el cuerpo entero', zoomHint: 'Pellizcá, usá la rueda del mouse o estos botones para acercar. Arrastrá para moverte.',
+    multiHint: '{k} + clic en otro músculo lo suma a la selección, para compararlos.', nMuscles: '{n} músculos', shared: 'Raíces en común', noShared: 'No comparten ninguna raíz: es más probable que el problema esté en nervios distintos que en una sola raíz.', sharedNote: 'Si estos músculos están débiles a la vez, la raíz que comparten es la primera sospechosa.', removeMus: 'Quitar de la selección', byRoot: 'Por raíz',
     hidePanel: 'Ocultar panel', showPanel: 'Mostrar panel',
     mMyo: 'Músculos', myoRoots: 'Raíces', myoMuscles: 'Músculos', musMapAria: 'Mapa de músculos de frente y de espalda',
     mapIntroMyo: 'Qué músculos mueve cada nervio raquídeo (miotoma). Sirve para entender por qué una raíz comprimida puede debilitar el brazo o la pierna. Tocá una raíz o un músculo.',
@@ -87,6 +88,7 @@ const UI = {
     mapIntroDerm: 'The strip of skin each spinal nerve senses. It explains why a spine problem can be felt far away: in the arm, the leg or the chest. Tap an area.',
     mDerm: 'Dermatomes', dermList: 'Dermatomes', dermMapAria: 'Dermatome map, front and back', dermNote: 'Borders are approximate: they vary between people and neighbouring areas overlap. That is why a single injured root rarely leaves the skin completely numb.', dermTitle: 'Dermatome', trig: 'Trigeminal nerve', trigNote: 'The face does not depend on the spine: it is sensed by the trigeminal nerve (cranial nerve V), which leaves the brainstem.', pickDerm: 'Tap a body area or pick a nerve from the list to see which skin it senses, which muscles it moves and its reflex.', seeDerm: 'See dermatome',
     zoomIn: 'Zoom in', zoomOut: 'Zoom out', zoomFit: 'Show the whole body', zoomHint: 'Pinch, use the mouse wheel or these buttons to zoom. Drag to move around.',
+    multiHint: '{k} + click on another muscle adds it to the selection, to compare them.', nMuscles: '{n} muscles', shared: 'Shared roots', noShared: 'They share no root: the problem is more likely in different nerves than in a single root.', sharedNote: 'If these muscles are weak at the same time, the root they share is the first suspect.', removeMus: 'Remove from selection', byRoot: 'By root',
     hidePanel: 'Hide panel', showPanel: 'Show panel',
     mMyo: 'Muscles', myoRoots: 'Roots', myoMuscles: 'Muscles', musMapAria: 'Muscle map, front and back',
     mapIntroMyo: 'Which muscles each spinal nerve moves (myotome). It explains why a compressed root can weaken the arm or the leg. Tap a root or a muscle.',
@@ -478,7 +480,7 @@ function renderMap() {
     $('#mapLegend').innerHTML = ['cervical', 'thoracic', 'lumbar', 'sacral'].map(r => `<span><i class="swd" style="background:${REGIONS[r].color}"></i>${esc(tx(REGIONS[r].name))}</span>`).join('');
     const s = m.sel || {};
     const roots = MYO_ROOTS.map(id => `<li><button data-level="${id}" class="${s.type === 'level' && s.id === id ? 'sel' : ''}" aria-pressed="${s.type === 'level' && s.id === id}"><i class="swd" style="background:${REGIONS[nerveRegion(id)].color}"></i>${esc(id)}<small>${esc(KEY_MUS[id] ? tx(MUS[KEY_MUS[id]].name) : rootMuscles(id).slice(0, 2).map(x => tx(x.name)).join(', ') || '—')}</small></button></li>`).join('');
-    const mus = [...MUSCLES].sort((a, b) => tx(a.name).localeCompare(tx(b.name))).map(x => `<li><button data-muscle="${x.id}" class="${s.type === 'muscle' && s.id === x.id ? 'sel' : ''}" aria-pressed="${s.type === 'muscle' && s.id === x.id}">${esc(tx(x.name))}<small>${esc(x.roots.length > 4 ? x.roots[0] + '–' + x.roots[x.roots.length - 1] : x.roots.join(' '))}</small></button></li>`).join('');
+    const mus = [...MUSCLES].sort((a, b) => tx(a.name).localeCompare(tx(b.name))).map(x => `<li><button data-muscle="${x.id}" class="${selIds(s).includes(x.id) ? 'sel' : ''}" aria-pressed="${selIds(s).includes(x.id)}">${esc(tx(x.name))}<small>${esc(x.roots.length > 4 ? x.roots[0] + '–' + x.roots[x.roots.length - 1] : x.roots.join(' '))}</small></button></li>`).join('');
     $('#olist').innerHTML = roots + `<li class="lh" aria-hidden="true">${esc(t('myoMuscles'))}</li>` + mus;
     setStage(musMap({ sel: m.sel, t, lang: app.lang }));
     renderMapDetail(); return;
@@ -555,9 +557,26 @@ function renderMapDetail() {
 const MYO_ROOTS = ['C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12', 'L1', 'L2', 'L3', 'L4', 'L5', 'S1', 'S2', 'S3', 'S4'];
 const KEY_MUS = { C5: 'biceps', C6: 'ecrl', C7: 'triceps', C8: 'fds', T1: 'adm', L2: 'iliopsoas', L3: 'quads', L4: 'tibant', L5: 'ehl', S1: 'gastroc' };
 const rootMuscles = (id) => MUSCLES.filter(x => x.roots.includes(id)).map(x => ({ ...x, main: x.primary.includes(id) || (!x.primary.length) })).sort((a, b) => b.main - a.main);
+const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const selIds = (sel) => sel && sel.type === 'muscle' ? (sel.ids || [sel.id]) : [];
+const multiHint = () => `<p class="muted mhint">${esc(t('multiHint').replace('{k}', IS_MAC ? '⌘' : 'Ctrl'))}</p>`;
+function myoMulti(ids) {
+  const ms = ids.map(id => MUS[id]);
+  const union = MYO_ROOTS.filter(r => ms.some(x => x.roots.includes(r)));
+  const shared = union.filter(r => ms.every(x => x.roots.includes(r)));
+  const X = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6"/></svg>`;
+  return `<span class="chip">${esc(t('myoMuscles'))}</span><h3>${esc(t('nMuscles').replace('{n}', ids.length))}</h3>
+    <h4 class="sub">${esc(t('shared'))}</h4>
+    ${shared.length ? `<div class="segs">${shared.map(r => `<b class="p" data-level="${r}" role="button" tabindex="0">${esc(r)}</b>`).join('')}</div><p class="muted">${esc(t('sharedNote'))}</p>` : `<p class="muted">${esc(t('noShared'))}</p>`}
+    <dl class="mmulti">${ms.map(x => `<div><dt><button class="linkbtn" data-muscle="${x.id}">${esc(tx(x.name))}</button></dt><dd><div class="segs">${x.roots.map(r => `<b class="${shared.includes(r) ? 'p' : ''}" data-level="${r}" role="button" tabindex="0">${esc(r)}</b>`).join('')}</div><small class="muted">${esc(tx(x.nerve))}</small></dd><button class="mrm" data-unmuscle="${x.id}" aria-label="${esc(t('removeMus'))}: ${esc(tx(x.name))}" title="${esc(t('removeMus'))}">${X}</button></div>`).join('')}</dl>
+    <h4 class="sub">${esc(t('byRoot'))}</h4>
+    <dl>${union.map(r => `<div><dt><b class="segs1" data-level="${r}" role="button" tabindex="0">${esc(r)}</b></dt><dd>${ms.filter(x => x.roots.includes(r)).map(x => esc(tx(x.name))).join(' · ')}</dd></div>`).join('')}</dl>
+    <div class="diabox">${musFigure({ sel: { type: 'muscle', id: ids[ids.length - 1], ids }, t, lang: app.lang })}</div>${multiHint()}`;
+}
 function myoDetail(sel) {
   const note = `<div class="chartbox"><p class="note" style="margin:0!important">${esc(t('myoNote'))}</p></div>`;
-  if (!sel) return `<p class="empty">${esc(t('pickMyo'))}</p>${note}`;
+  if (!sel) return `<p class="empty">${esc(t('pickMyo'))}</p>${multiHint()}${note}`;
+  if (selIds(sel).length > 1) return myoMulti(selIds(sel));
   if (sel.type === 'level') {
     const id = sel.id, r = nerveRegion(id), N = NERVES[id], col = REGIONS[r].color, list = rootMuscles(id);
     const km = KEY_MUS[id] && MUS[KEY_MUS[id]];
@@ -571,7 +590,7 @@ function myoDetail(sel) {
   return `<span class="chip">${esc(t('myoMuscles'))}</span><h3>${esc(tx(x.name))}</h3>
     <dl><div><dt>${esc(t('roots'))}</dt><dd><div class="segs">${x.roots.map(r => `<b class="${x.primary.includes(r) ? 'p' : ''}" data-level="${r}" role="button" tabindex="0">${esc(r)}</b>`).join('')}</div>${x.primary.length ? `<small class="muted">${esc(t('mainRoots'))}</small>` : ''}</dd></div>
     <div><dt>${esc(t('pNerve'))}</dt><dd>${esc(tx(x.nerve))}</dd></div><div><dt>${esc(t('action'))}</dt><dd>${esc(tx(x.action))}</dd></div><div><dt>${esc(t('test'))}</dt><dd>${esc(tx(x.test))}</dd></div></dl>
-    <div class="diabox">${musFigure({ sel, t, lang: app.lang })}</div>`;
+    <div class="diabox">${musFigure({ sel, t, lang: app.lang })}</div>${multiHint()}`;
 }
 const TRIG = {
   V1: [L2('Oftálmico (V1)', 'Ophthalmic (V1)'), L2('Frente, párpado superior, cuero cabelludo de adelante y dorso de la nariz', 'Forehead, upper eyelid, front of the scalp and bridge of the nose')],
@@ -597,7 +616,15 @@ $('#mapModes').addEventListener('click', e => { const b = e.target.closest('[dat
 function mapPick(e) {
   const lv = e.target.closest('[data-level]'), og = e.target.closest('[data-organ]'), mu = e.target.closest('[data-muscle]');
   let sel = null;
-  if (mu) sel = { type: 'muscle', id: mu.dataset.muscle };
+  if (mu) {
+    const id = mu.dataset.muscle, cur = selIds(app.map.sel);
+    if ((e.metaKey || e.ctrlKey) && app.map.mode === 'myo') {
+      const ids = cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id];
+      app.map.sel = ids.length ? { type: 'muscle', id: ids[ids.length - 1], ids } : null; renderMap(); return;
+    }
+    if (cur.length > 1) { app.map.sel = { type: 'muscle', id, ids: [id] }; renderMap(); return; }
+    sel = { type: 'muscle', id, ids: [id] };
+  }
   else if (lv) sel = { type: 'level', id: lv.dataset.level };
   else if (og) sel = { type: 'organ', id: og.dataset.organ };
   else return;
@@ -682,7 +709,9 @@ $('#olist').addEventListener('click', mapPick);
 $('#mapDetail').addEventListener('click', e => {
   const x = e.target.closest('[data-mapmyo],[data-mapderm]');
   if (x) { app.map = x.dataset.mapmyo ? { mode: 'myo', sel: { type: 'level', id: x.dataset.mapmyo } } : { mode: 'derm', sel: { type: 'level', id: x.dataset.mapderm } }; renderMap(); updateHash(); return; }
-  if (app.map.mode === 'myo' && e.target.closest('[data-muscle],[data-level]')) { mapPick(e); $('#mapDetail').scrollTop = 0; }
+  const rm = e.target.closest('[data-unmuscle]');
+  if (rm) { const ids = selIds(app.map.sel).filter(x => x !== rm.dataset.unmuscle); app.map.sel = ids.length ? { type: 'muscle', id: ids[ids.length - 1], ids } : null; renderMap(); return; }
+  if (app.map.mode === 'myo' && e.target.closest('[data-muscle],[data-level]')) { mapPick(e); if (!(e.metaKey || e.ctrlKey)) $('#mapDetail').scrollTop = 0; }
 });
 $('#mapDetail').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && app.map.mode === 'myo' && e.target.closest('[data-level]')) { e.preventDefault(); mapPick(e); } });
 $('#mapDetail').addEventListener('click', e => { const b = e.target.closest('[data-atlas]'); if (!b) return; setView('atlas'); ensureVisible(b.dataset.atlas); select(b.dataset.atlas, { focus: true }); });
